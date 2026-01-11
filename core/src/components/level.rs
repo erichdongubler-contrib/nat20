@@ -2,7 +2,7 @@ use std::{collections::HashMap, sync::LazyLock};
 
 use crate::{
     components::id::{ClassId, SubclassId},
-    registry::{self, registry::ClassesRegistry},
+    registry::registry::ClassesRegistry,
 };
 
 pub trait Level {

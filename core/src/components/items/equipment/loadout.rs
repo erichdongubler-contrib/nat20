@@ -358,7 +358,7 @@ impl Loadout {
 }
 
 impl ActionProvider for Loadout {
-    fn actions(&self, world: &World, entity: Entity) -> ActionMap {
+    fn actions(&self, _world: &World, _entity: Entity) -> ActionMap {
         let mut actions = ActionMap::new();
 
         // TODO: There has to be a nicer way to do this

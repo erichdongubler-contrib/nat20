@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     components::{
         actions::action::{ActionContext, ActionMap, ActionProvider},
-        class::{CastingReadinessModel, ClassAndSubclass, SpellAccessModel, SpellcastingRules},
+        class::{CastingReadinessModel, ClassAndSubclass, SpellAccessModel},
         id::{EffectId, FeatId, ItemId, ResourceId, SpeciesId, SpellId},
         resource::{ResourceAmount, ResourceAmountMap, ResourceBudgetKind, ResourceMap},
         spells::spell::ConcentrationTracker,
@@ -646,7 +646,7 @@ impl Spellbook {
                 Ok(())
             }
 
-            SpellSource::Granted { source, level } => {
+            SpellSource::Granted { source, level: _ } => {
                 if let Some(granted_set) = self.granted.get_mut(source) {
                     if let Some(_) = granted_set.spells.remove(spell_id) {
                         return Ok(());
@@ -679,7 +679,7 @@ impl Spellbook {
         }
 
         // Per-class castables
-        for (class_and_subclass, state) in self.class_states.iter() {
+        for (class_and_subclass, _state) in self.class_states.iter() {
             if let Ok(class_castable) =
                 self.castable_spells_for_class(class_and_subclass, resources)
             {

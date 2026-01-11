@@ -3,7 +3,7 @@ use nat20_core::{
     components::{
         ability::AbilityScoreMap,
         damage::DamageResistances,
-        effects::effect::{Effect, EffectInstance, EffectLifetime},
+        effects::effect::{EffectInstance, EffectLifetime},
         health::{hit_points::HitPoints, life_state::LifeState},
         id::{FeatId, Name, SpeciesId, SubspeciesId},
         level::{ChallengeRating, CharacterLevels},
@@ -12,7 +12,7 @@ use nat20_core::{
         species::{CreatureSize, CreatureType},
         speed::Speed,
         spells::spellbook::Spellbook,
-        time::{EntityClock, TimeMode},
+        time::EntityClock,
     },
     systems,
 };

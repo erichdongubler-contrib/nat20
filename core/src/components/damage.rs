@@ -18,7 +18,6 @@ use crate::{
             weapon::{Weapon, WeaponKind},
         },
         modifier::{ModifierSet, ModifierSource},
-        spells::spell,
     },
     systems::{self},
 };

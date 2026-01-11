@@ -407,7 +407,7 @@ impl ActionKind {
                 );
             }
 
-            ActionKind::Custom(custom) => {
+            ActionKind::Custom(_custom) => {
                 // custom(game_state.world, target, context)
                 todo!("Custom actions are not yet implemented");
             }

@@ -213,7 +213,7 @@ fn apply_class_base(
     }
 
     // Return any additional prompts that should be presented to the player
-    let mut new_prompts = class_base
+    let new_prompts = class_base
         .prompts_by_level
         .get(&level)
         .cloned()

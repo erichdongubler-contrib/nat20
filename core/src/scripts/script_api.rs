@@ -268,7 +268,7 @@ impl ScriptDamageRollResult {
         let mut inner = self.inner.write();
         match bonus {
             ScriptDiceRollBonus::Flat(int_expression) => {
-                let flat_bonus = int_expression.evaluate_without_variables().unwrap();
+                let _flat_bonus = int_expression.evaluate_without_variables().unwrap();
                 // TODO: Not sure how to add a flat bonus properly here.
             }
             ScriptDiceRollBonus::Dice(dice_expression) => {

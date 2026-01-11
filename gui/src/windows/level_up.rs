@@ -12,7 +12,6 @@ use nat20_core::{
         level_up::{ChoiceItem, ChoiceSpec, LevelUpPrompt},
         proficiency::{Proficiency, ProficiencyLevel},
         skill::{Skill, SkillSet},
-        spells::spellbook::SpellSource,
     },
     entities::character::Character,
     registry::registry::ClassesRegistry,
@@ -445,7 +444,7 @@ impl ImguiRenderableMutWithContext<&mut World> for LevelUpWindow {
             let mut decision_updated = None;
             for (i, pending_decision) in self.pending_decisions.iter_mut().enumerate() {
                 if let Some(tab_bar) = ui.tab_bar(format!("CharacterTabs")) {
-                    let style_tokens = if pending_decision.progress.is_complete() {
+                    let _style_tokens = if pending_decision.progress.is_complete() {
                         Some(
                             [
                                 (imgui::StyleColor::Tab, [0.0, 0.6, 0.0, 1.0]),
@@ -742,7 +741,7 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                 }
             }
 
-            LevelUpPrompt::SkillProficiency(skill_options, num_options, source) => {
+            LevelUpPrompt::SkillProficiency(skill_options, num_options, _source) => {
                 if let LevelUpDecisionProgress::SkillProficiency {
                     ref mut selected,
                     ref mut remaining_decisions,
@@ -895,12 +894,12 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
             }
 
             LevelUpPrompt::ReplaceSpells {
-                spells,
-                replacements,
+                spells: _,
+                replacements: _,
                 ..
             } => {
                 if let LevelUpDecisionProgress::ReplaceSpells {
-                    ref spells,
+                    spells: _,
                     ref number_of_replacements,
                     ref mut replacements,
                 } = self.progress
@@ -950,7 +949,7 @@ impl ImguiRenderable for LevelUpGains {
 
         if !self.resources.is_empty() {
             ui.separator();
-            for (resource, amount, override_existing) in &self.resources {
+            for (resource, _amount, _override_existing) in &self.resources {
                 ui.bullet_text(format!("Resource: {}", resource));
             }
         }

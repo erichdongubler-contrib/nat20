@@ -140,7 +140,7 @@ impl D20Check {
         };
 
         let total_modifier = modifiers.total();
-        let total = (selected_roll as i32 + total_modifier) as u32;
+        let _total = (selected_roll as i32 + total_modifier) as u32;
 
         let is_crit = selected_roll == D20_CRITICAL_SUCCESS;
 

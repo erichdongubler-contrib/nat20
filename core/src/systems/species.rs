@@ -59,7 +59,7 @@ pub fn set_species(world: &mut World, entity: Entity, species: &SpeciesId) -> Ve
 pub fn set_subspecies(world: &mut World, entity: Entity, subspecies: &SubspeciesId) {
     let species_id = systems::helpers::get_component_clone::<SpeciesId>(world, entity);
 
-    let species = SpeciesRegistry::get(&species_id).expect(&format!(
+    let _species = SpeciesRegistry::get(&species_id).expect(&format!(
         "Species with ID `{}` not found in the registry",
         species_id
     ));

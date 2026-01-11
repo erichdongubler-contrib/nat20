@@ -20,7 +20,7 @@ use crate::{
         },
     },
     state::gui_state::GuiState,
-    windows::anchor::{AUTO_RESIZE, BOTTOM_CENTER, CENTER},
+    windows::anchor::{AUTO_RESIZE, CENTER},
 };
 
 pub enum ReactionWindowState {
