@@ -100,9 +100,9 @@ impl_into_equipment_instance! {
     EquipmentItem => Equipment,
 }
 
-impl Into<EquipmentInstance> for &LazyLock<ItemId> {
-    fn into(self) -> EquipmentInstance {
-        let item = ItemsRegistry::get(&self).expect("Invalid ItemId");
+impl From<&LazyLock<ItemId>> for EquipmentInstance {
+    fn from(val: &LazyLock<ItemId>) -> Self {
+        let item = ItemsRegistry::get(val).expect("Invalid ItemId");
         match item {
             ItemInstance::Armor(armor) => EquipmentInstance::Armor(armor.clone()),
             ItemInstance::Weapon(weapon) => EquipmentInstance::Weapon(weapon.clone()),
@@ -151,7 +151,7 @@ impl Loadout {
                 equipment,
             });
         }
-        let mut unequipped_items = self.unequip_slots(&equipment.required_slots());
+        let mut unequipped_items = self.unequip_slots(equipment.required_slots());
         if let Some(existing) = self.equipment.insert(*slot, equipment) {
             unequipped_items.push(existing);
         }
@@ -171,7 +171,7 @@ impl Loadout {
                 return false;
             }
         }
-        for (_, equipped) in &self.equipment {
+        for equipped in self.equipment.values() {
             if equipped
                 .required_slots()
                 .iter()
@@ -201,7 +201,7 @@ impl Loadout {
                     .iter()
                     .any(|s| valid_slots.contains(s))
                 {
-                    Some(slot.clone())
+                    Some(*slot)
                 } else {
                     None
                 }
@@ -216,7 +216,7 @@ impl Loadout {
 
         // If there's only one valid slot, use that
         if valid_slots.len() == 1 {
-            return (valid_slots[0].clone(), unequipped_items);
+            return (valid_slots[0], unequipped_items);
         }
         // If there are multiple valid slots, find an available one
         let mut avaible_slot = valid_slots
@@ -228,7 +228,7 @@ impl Loadout {
             avaible_slot = Some(&valid_slots[0]);
         }
 
-        (avaible_slot.unwrap().clone(), unequipped_items)
+        (*avaible_slot.unwrap(), unequipped_items)
     }
 
     pub fn equip<T>(&mut self, equipment: T) -> Result<Vec<EquipmentInstance>, TryEquipError>
@@ -330,7 +330,7 @@ impl Loadout {
         let mut attack_roll = weapon.attack_roll(
             &systems::helpers::get_component::<AbilityScoreMap>(world, entity),
             &systems::helpers::get_component::<WeaponProficiencyMap>(world, entity)
-                .proficiency(&weapon.category()),
+                .proficiency(weapon.category()),
         );
         let range = weapon.range();
         if range.normal() != range.max() {
@@ -366,8 +366,8 @@ impl ActionProvider for Loadout {
             if let Some(weapon) = self.weapon_in_hand(slot) {
                 let weapon_actions = weapon.weapon_actions();
                 for action_id in weapon_actions {
-                    if let Some(action) = systems::actions::get_action(&action_id) {
-                        let context = ActionContext::Weapon { slot: slot.clone() };
+                    if let Some(action) = systems::actions::get_action(action_id) {
+                        let context = ActionContext::Weapon { slot: *slot };
                         let resource_cost = &action.resource_cost().clone();
                         actions
                             .entry(action_id.clone())

@@ -78,15 +78,14 @@ impl MonetaryValue {
     }
 
     pub fn remove(&mut self, currency: Currency, amount: u32) -> Result<(), MonetaryValueError> {
-        if let Some(current_amount) = self.values.get_mut(&currency) {
-            if *current_amount >= amount {
+        if let Some(current_amount) = self.values.get_mut(&currency)
+            && *current_amount >= amount {
                 *current_amount -= amount;
                 if *current_amount == 0 {
                     self.values.remove(&currency);
                 }
                 return Ok(());
             }
-        }
         Err(MonetaryValueError::InsufficientFunds)
     }
 
@@ -108,11 +107,10 @@ impl fmt::Display for MonetaryValue {
             keys
         };
         for currency in sorted_keys {
-            if let Some(&amount) = self.values.get(currency) {
-                if amount > 0 {
+            if let Some(&amount) = self.values.get(currency)
+                && amount > 0 {
                     parts.push(format!("{} {}", amount, currency));
                 }
-            }
         }
         if parts.is_empty() {
             parts.push("0 GP".to_string());

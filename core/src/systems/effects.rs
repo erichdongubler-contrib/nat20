@@ -88,7 +88,7 @@ pub fn remove_effect(world: &mut World, entity: Entity, effect_id: &EffectId) {
     debug!("Removing effect {:?} from entity {:?}", effect_id, entity);
     // TODO: Is this all we need to do here?
     let effect = EffectsRegistry::get(effect_id)
-        .expect(format!("Effect definition not found for ID `{}`", effect_id).as_str());
+        .unwrap_or_else(|| panic!("Effect definition not found for ID `{}`", effect_id));
     (effect.on_unapply)(world, entity);
     effects_mut(world, entity).retain(|e| e.effect_id != *effect_id);
 }

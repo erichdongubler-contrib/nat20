@@ -25,10 +25,8 @@ pub fn set_background(
     entity: Entity,
     background_id: &BackgroundId,
 ) -> Vec<LevelUpPrompt> {
-    let background = BackgroundsRegistry::get(background_id).expect(&format!(
-        "Background with ID `{}` not found in the registry",
-        background_id
-    ));
+    let background = BackgroundsRegistry::get(background_id).unwrap_or_else(|| panic!("Background with ID `{}` not found in the registry",
+        background_id));
 
     *background_mut(world, entity) = background_id.clone();
 

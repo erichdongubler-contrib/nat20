@@ -29,10 +29,8 @@ impl SpeciesIdentifier {
 pub fn set_species(world: &mut World, entity: Entity, species: &SpeciesId) -> Vec<LevelUpPrompt> {
     let mut prompts = Vec::new();
 
-    let species = SpeciesRegistry::get(&species).expect(&format!(
-        "Species with ID `{}` not found in the registry",
-        species
-    ));
+    let species = SpeciesRegistry::get(species).unwrap_or_else(|| panic!("Species with ID `{}` not found in the registry",
+        species));
 
     systems::helpers::set_component::<SpeciesId>(world, entity, species.id.clone());
 
@@ -59,15 +57,11 @@ pub fn set_species(world: &mut World, entity: Entity, species: &SpeciesId) -> Ve
 pub fn set_subspecies(world: &mut World, entity: Entity, subspecies: &SubspeciesId) {
     let species_id = systems::helpers::get_component_clone::<SpeciesId>(world, entity);
 
-    let species = SpeciesRegistry::get(&species_id).expect(&format!(
-        "Species with ID `{}` not found in the registry",
-        species_id
-    ));
+    let species = SpeciesRegistry::get(&species_id).unwrap_or_else(|| panic!("Species with ID `{}` not found in the registry",
+        species_id));
 
-    let subspecies = SubspeciesRegistry::get(&subspecies).expect(&format!(
-        "Subspecies with ID `{}` not found in the registry",
-        subspecies
-    ));
+    let subspecies = SubspeciesRegistry::get(subspecies).unwrap_or_else(|| panic!("Subspecies with ID `{}` not found in the registry",
+        subspecies));
 
     systems::helpers::set_component::<Option<SubspeciesId>>(
         world,

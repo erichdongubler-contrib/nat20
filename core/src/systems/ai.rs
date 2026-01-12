@@ -50,7 +50,7 @@ pub fn recommeneded_target_attitude(
                     EffectKind::Debuff => Attitude::Hostile,
                 };
             }
-            return Attitude::Neutral;
+            Attitude::Neutral
         }
 
         ActionKind::Composite { actions } => {

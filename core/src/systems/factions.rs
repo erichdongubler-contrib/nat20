@@ -11,10 +11,8 @@ use crate::{
 };
 
 pub fn get_faction(faction_id: &FactionId) -> &Faction {
-    FactionsRegistry::get(faction_id).expect(&format!(
-        "Faction with ID `{}` not found in the registry",
-        faction_id
-    ))
+    FactionsRegistry::get(faction_id).unwrap_or_else(|| panic!("Faction with ID `{}` not found in the registry",
+        faction_id))
 }
 
 pub fn attitude_from_to(world: &World, source: Entity, destination: Entity) -> Attitude {
@@ -23,11 +21,10 @@ pub fn attitude_from_to(world: &World, source: Entity, destination: Entity) -> A
     }
 
     // 1) Source-side entity override wins outright
-    if let Ok(overrides) = world.get::<&AttitudeOverride>(source) {
-        if let Some(attitude) = overrides.entities.get(&destination) {
+    if let Ok(overrides) = world.get::<&AttitudeOverride>(source)
+        && let Some(attitude) = overrides.entities.get(&destination) {
             return *attitude;
         }
-    }
 
     let source_factions = &world.get::<&FactionSet>(source).ok();
     let desination_factions = &world.get::<&FactionSet>(destination).ok();

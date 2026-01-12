@@ -115,7 +115,7 @@ impl TryFrom<DirEntry> for Script {
         let file_extension = full_file_path
             .extension()
             .and_then(|s| s.to_str())
-            .ok_or_else(|| ScriptError::MissingFileExtension)?;
+            .ok_or(ScriptError::MissingFileExtension)?;
         let language =
             ScriptLanguage::from_str(file_extension).map_err(|_| ScriptError::UnknownLanguage {
                 full_path: full_file_path.to_string_lossy().to_string(),

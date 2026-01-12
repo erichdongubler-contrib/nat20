@@ -227,7 +227,7 @@ pub mod creatures {
                     .clone(),
             );
 
-            let _ = systems::inventory::add_item(
+            systems::inventory::add_item(
                 world,
                 entity,
                 ItemsRegistry::get(&ItemId::new("nat20_core", "item.admin_dagger"))

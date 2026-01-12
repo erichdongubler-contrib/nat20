@@ -192,12 +192,12 @@ impl ImguiRenderable for LifeState {
                 segments.push(("Unconscious: ".to_string(), TextKind::Details));
                 segments.push(("[".to_string(), TextKind::Details));
                 segments.push((
-                    format!("{}", "+".repeat(death_saving_throws.successes() as usize)),
+                    "+".repeat(death_saving_throws.successes() as usize).to_string(),
                     TextKind::Green,
                 ));
                 segments.push(("|".to_string(), TextKind::Details));
                 segments.push((
-                    format!("{}", "-".repeat(death_saving_throws.failures() as usize)),
+                    "-".repeat(death_saving_throws.failures() as usize).to_string(),
                     TextKind::Red,
                 ));
                 segments.push(("]".to_string(), TextKind::Details));
@@ -242,7 +242,7 @@ impl ImguiRenderableWithContext<&str> for Proficiency {
 
 impl ImguiRenderable for Proficiency {
     fn render(&self, ui: &imgui::Ui) {
-        self.render_with_context(ui, &"");
+        self.render_with_context(ui, "");
     }
 }
 
@@ -691,7 +691,7 @@ impl ImguiRenderableWithContext<(&World, Entity)> for Weapon {
             ui.text(format!("{}", property));
         }
         ui.separator();
-        render_item_misc(ui, &self.item());
+        render_item_misc(ui, self.item());
     }
 }
 
@@ -800,7 +800,7 @@ impl ImguiRenderable for DamageRoll {
         for component in damage_components {
             indent_text(ui, 1);
             TextSegment::new(
-                &component.to_string(),
+                component.to_string(),
                 TextKind::Damage(component.damage_type),
             )
             .render(ui);
@@ -899,7 +899,7 @@ impl ImguiRenderable for DamageComponentMitigation {
         if self.original.subtotal == self.after_mods {
             // No mitigation applied
             TextSegment::new(
-                &format!("{} {}", self.original.subtotal, self.damage_type),
+                format!("{} {}", self.original.subtotal, self.damage_type),
                 text_kind,
             )
             .render(ui);
@@ -1056,7 +1056,7 @@ impl ImguiRenderableWithContext<(&World, u8)> for ActionResult {
                             ui.text("Healing:");
                             ui.same_line();
                             TextSegment::new(
-                                &format!("{} HP", healing.healing),
+                                format!("{} HP", healing.healing),
                                 TextKind::Healing,
                             ).render(ui);
                         });
@@ -1087,7 +1087,6 @@ impl ImguiRenderableWithContext<(&World, u8)> for ActionResult {
             ActionKindResult::Reaction { result } => match result {
                 ReactionResult::ModifyEvent { modification } => {
                     // TODO: No idea how to render this yet
-                    return;
                 }
 
                 ReactionResult::CancelEvent {
@@ -1123,11 +1122,10 @@ impl ImguiRenderableWithContext<(&str, u8, &Option<AttackRollResult>)>
                 TextKind::Damage(self.damage_type),
             ),
         ];
-        if let Some(attack_roll) = attack_roll {
-            if attack_roll.roll_result.is_crit {
+        if let Some(attack_roll) = attack_roll
+            && attack_roll.roll_result.is_crit {
                 segments.push(("(Critical Hit!)".to_string(), TextKind::Details));
             }
-        }
         TextSegments::new(segments)
             .with_indent(indent_level)
             .render(ui);
@@ -1156,11 +1154,10 @@ impl ImguiRenderableWithContext<(&str, u8, &str, Option<AttackRollResult>)>
                     (target_name.to_string(), TextKind::Target),
                     (no_damage_text.to_string(), TextKind::Normal),
                 ];
-                if let Some(attack_roll) = attack_roll {
-                    if attack_roll.roll_result.is_crit_fail {
+                if let Some(attack_roll) = attack_roll
+                    && attack_roll.roll_result.is_crit_fail {
                         segments.push(("(Critical Miss!)".to_string(), TextKind::Details));
                     }
-                }
                 TextSegments::new(segments)
                     .with_indent(indent_level)
                     .render(ui);
@@ -1195,73 +1192,73 @@ pub fn new_life_state_text(
     match new_state {
         LifeState::Normal => {
             if let Some(actor_component) = actor_component {
-                return vec![
+                vec![
                     entity_component,
                     ("was revived by".to_string(), TextKind::Normal),
                     actor_component,
-                ];
+                ]
             } else {
-                return vec![
+                vec![
                     entity_component,
                     ("was revived".to_string(), TextKind::Normal),
-                ];
+                ]
             }
         }
 
         LifeState::Unconscious(_) => {
             if let Some(actor_component) = actor_component {
-                return vec![
+                vec![
                     entity_component,
                     ("was knocked unconscious by".to_string(), TextKind::Normal),
                     actor_component,
-                ];
+                ]
             } else {
-                return vec![
+                vec![
                     entity_component,
                     ("fell unconscious".to_string(), TextKind::Normal),
-                ];
+                ]
             }
         }
 
         LifeState::Stable => {
             if let Some(actor_component) = actor_component {
-                return vec![
+                vec![
                     entity_component,
                     ("was stabilized by".to_string(), TextKind::Normal),
                     actor_component,
-                ];
+                ]
             } else {
-                return vec![
+                vec![
                     entity_component,
                     ("was stabilized".to_string(), TextKind::Normal),
-                ];
+                ]
             }
         }
 
         LifeState::Dead => {
             if let Some(actor_component) = actor_component {
-                return vec![
+                vec![
                     entity_component,
                     ("was killed by".to_string(), TextKind::Normal),
                     actor_component,
-                ];
+                ]
             } else {
-                return vec![entity_component, ("died".to_string(), TextKind::Normal)];
+                vec![entity_component, ("died".to_string(), TextKind::Normal)]
             }
         }
 
         LifeState::Defeated => {
             if let Some(actor_component) = actor_component {
-                return vec![
+                vec![
                     entity_component,
                     ("was defeated by".to_string(), TextKind::Normal),
                     actor_component,
-                ];
+                ]
             } else {
-                return vec![
+                vec![
                     entity_component,
                     ("was defeated".to_string(), TextKind::Normal),
-                ];
+                ]
             }
         }
     }
@@ -1598,7 +1595,7 @@ impl ImguiRenderableWithContext<(&World, Entity)>
             .size([400.0, 0.0])
             .child_flags(imgui::ChildFlags::ALWAYS_AUTO_RESIZE | imgui::ChildFlags::AUTO_RESIZE_Y)
             .build(|| {
-                ui.separator_with_text(&action_id.to_string());
+                ui.separator_with_text(action_id.to_string());
 
                 let spell_id: SpellId = action.id.clone().into();
                 let spell = SpellsRegistry::get(&spell_id);
@@ -1620,27 +1617,24 @@ impl ImguiRenderableWithContext<(&World, Entity)>
                 targeting.range.render(ui);
                 targeting.kind.render(ui);
 
-                match action.kind() {
-                    ActionKind::Standard { condition, .. } => match condition {
-                        ActionCondition::AttackRoll { .. } => {
-                            TextSegment::new("Attack Roll", TextKind::Details).render(ui);
-                        }
-                        ActionCondition::SavingThrow { saving_throw, .. } => {
-                            let saving_throw = saving_throw(world, entity, &context);
-                            let saving_throw_ability = match saving_throw.key {
-                                SavingThrowKind::Ability(ability) => ability,
-                                _ => todo!()
-                            };
-                            TextSegments::new(vec![
-                                (saving_throw_ability.to_string(), TextKind::Ability),
-                                ("Saving Throw".to_string(), TextKind::Details),
-                            ])
-                            .render(ui);
-                        }
-                        _ => {}
-                    },
+                if let ActionKind::Standard { condition, .. } = action.kind() { match condition {
+                    ActionCondition::AttackRoll { .. } => {
+                        TextSegment::new("Attack Roll", TextKind::Details).render(ui);
+                    }
+                    ActionCondition::SavingThrow { saving_throw, .. } => {
+                        let saving_throw = saving_throw(world, entity, context);
+                        let saving_throw_ability = match saving_throw.key {
+                            SavingThrowKind::Ability(ability) => ability,
+                            _ => todo!()
+                        };
+                        TextSegments::new(vec![
+                            (saving_throw_ability.to_string(), TextKind::Ability),
+                            ("Saving Throw".to_string(), TextKind::Details),
+                        ])
+                        .render(ui);
+                    }
                     _ => {}
-                }
+                } }
 
                 if let Some(spell) = spell {
                     ui.separator();

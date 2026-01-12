@@ -88,7 +88,7 @@ fn add_action_to_map(
 }
 
 pub fn on_cooldown(world: &World, entity: Entity, action_id: &ActionId) -> Option<RechargeRule> {
-    if let Some(cooldowns) = world.get::<&ActionCooldownMap>(entity).ok() {
+    if let Ok(cooldowns) = world.get::<&ActionCooldownMap>(entity) {
         cooldowns.get(action_id).cloned()
     } else {
         None
@@ -191,7 +191,7 @@ pub fn available_actions(world: &World, entity: Entity) -> ActionMap {
                     resource_cost,
                 );
             }
-            action_usable(world, entity, action_id, &action_context, resource_cost).is_ok()
+            action_usable(world, entity, action_id, action_context, resource_cost).is_ok()
         });
 
         !action_data.is_empty() // Keep the action if there's at least one usable context
@@ -284,22 +284,18 @@ fn get_targeted_entities(game_state: &mut GameState, action_data: &ActionData) -
                 // TODO: Not sure what the best way to do this is, I guess it
                 // depends on the shape?
 
-                match shape {
-                    AreaShape::Sphere { .. } => {
-                        entities_in_shape.retain(|entity| {
-                            systems::geometry::line_of_sight_entity_point_filter(
-                                &game_state.world,
-                                &game_state.geometry,
-                                *entity,
-                                *point,
-                                // TODO: Can't hide behind other entities?
-                                &RaycastFilter::WorldOnly,
-                            )
-                            .has_line_of_sight
-                        });
-                    }
-
-                    _ => {}
+                if let AreaShape::Sphere { .. } = shape {
+                    entities_in_shape.retain(|entity| {
+                        systems::geometry::line_of_sight_entity_point_filter(
+                            &game_state.world,
+                            &game_state.geometry,
+                            *entity,
+                            *point,
+                            // TODO: Can't hide behind other entities?
+                            &RaycastFilter::WorldOnly,
+                        )
+                        .has_line_of_sight
+                    });
                 }
 
                 entities.extend(entities_in_shape);
@@ -366,7 +362,7 @@ pub fn available_reactions_to_event(
                     {
                         reactions.push(ReactionData::new(
                             reactor,
-                            event.clone().into(),
+                            event.clone(),
                             reaction_id.clone(),
                             context.clone(),
                             resource_cost.clone(),
@@ -474,8 +470,8 @@ fn perform_unconditional(
     let effect_outcome: Option<EffectOutcome> = get_effect_outcome(
         &mut game_state.world,
         target,
-        &action_data,
-        &payload,
+        action_data,
+        payload,
         EffectApplyRule::Unconditional,
     );
 
@@ -907,8 +903,8 @@ fn get_effect_outcome(
 
         // Add concentration tracking if needed
         let spell_id = action_data.action_id.clone().into();
-        if let Some(spell) = SpellsRegistry::get(&spell_id) {
-            if spell.has_flag(SpellFlag::Concentration) {
+        if let Some(spell) = SpellsRegistry::get(&spell_id)
+            && spell.has_flag(SpellFlag::Concentration) {
                 systems::spells::add_concentration_instance(
                     world,
                     action_data.actor,
@@ -919,7 +915,6 @@ fn get_effect_outcome(
                     &action_data.instance_id,
                 );
             }
-        }
 
         EffectOutcome {
             effect: effect.effect_id.clone(),

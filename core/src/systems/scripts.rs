@@ -34,18 +34,13 @@ pub fn evaluate_reaction_trigger(
     reaction_trigger: &ScriptId,
     context: &ScriptReactionTriggerContext,
 ) -> bool {
-    let script = ScriptsRegistry::get(reaction_trigger).expect(
-        format!(
-            "Reaction trigger script not found in registry: {:?}",
-            reaction_trigger
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(reaction_trigger).unwrap_or_else(|| panic!("Reaction trigger script not found in registry: {:?}",
+            reaction_trigger));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
-    match engine.evaluate_reaction_trigger(script, &context) {
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
+    match engine.evaluate_reaction_trigger(script, context) {
         Ok(result) => result,
         Err(err) => {
             error!(
@@ -62,12 +57,12 @@ pub fn evaluate_reaction_body(
     context: &ScriptReactionBodyContext,
 ) -> ScriptReactionPlan {
     let script = ScriptsRegistry::get(reaction_body)
-        .expect(format!("Reaction script not found in registry: {:?}", reaction_body).as_str());
+        .unwrap_or_else(|| panic!("Reaction script not found in registry: {:?}", reaction_body));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
-    match engine.evaluate_reaction_body(script, &context) {
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
+    match engine.evaluate_reaction_body(script, context) {
         Ok(plan) => plan,
         Err(err) => {
             error!(
@@ -84,17 +79,12 @@ pub fn evaluate_resource_cost_hook(
     action_view: &ScriptActionView,
     entity_view: &ScriptEntityView,
 ) {
-    let script = ScriptsRegistry::get(resource_cost_hook).expect(
-        format!(
-            "Resource cost hook script not found in registry: {:?}",
-            resource_cost_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(resource_cost_hook).unwrap_or_else(|| panic!("Resource cost hook script not found in registry: {:?}",
+            resource_cost_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_resource_cost_hook(script, action_view, entity_view) {
         Ok(()) => {}
         Err(err) => {
@@ -111,17 +101,12 @@ pub fn evalute_action_hook(
     action_view: &ScriptActionView,
     entity_view: &ScriptEntityView,
 ) {
-    let script = ScriptsRegistry::get(action_hook).expect(
-        format!(
-            "Action hook script not found in registry: {:?}",
-            action_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(action_hook).unwrap_or_else(|| panic!("Action hook script not found in registry: {:?}",
+            action_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_action_hook(script, action_view, entity_view) {
         Ok(()) => {}
         Err(err) => {
@@ -137,17 +122,12 @@ pub fn evaluate_armor_class_hook(
     armor_class_hook: &ScriptId,
     entity_view: &ScriptEntityView,
 ) -> i32 {
-    let script = ScriptsRegistry::get(armor_class_hook).expect(
-        format!(
-            "Armor class hook script not found in registry: {:?}",
-            armor_class_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(armor_class_hook).unwrap_or_else(|| panic!("Armor class hook script not found in registry: {:?}",
+            armor_class_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_armor_class_hook(script, entity_view) {
         Ok(modifier) => modifier,
         Err(err) => {
@@ -165,17 +145,12 @@ pub fn evaluate_damage_roll_result_hook(
     entity_view: &ScriptEntityView,
     damage_roll_result: &ScriptDamageRollResult,
 ) {
-    let script = ScriptsRegistry::get(damage_roll_result_hook).expect(
-        format!(
-            "Damage roll result hook script not found in registry: {:?}",
-            damage_roll_result_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(damage_roll_result_hook).unwrap_or_else(|| panic!("Damage roll result hook script not found in registry: {:?}",
+            damage_roll_result_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_damage_roll_result_hook(script, entity_view, damage_roll_result) {
         Ok(()) => {}
         Err(err) => {
@@ -193,17 +168,12 @@ pub fn evaluate_pre_damage_mitigation_hook(
     effect: &ScriptEffectView,
     damage_roll_result: &ScriptDamageRollResult,
 ) {
-    let script = ScriptsRegistry::get(pre_damage_mitigation_hook).expect(
-        format!(
-            "Pre damage mitigation hook script not found in registry: {:?}",
-            pre_damage_mitigation_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(pre_damage_mitigation_hook).unwrap_or_else(|| panic!("Pre damage mitigation hook script not found in registry: {:?}",
+            pre_damage_mitigation_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_pre_damage_mitigation_hook(
         script,
         entity_view,
@@ -225,17 +195,12 @@ pub fn evaluate_post_damage_mitigation_hook(
     entity_view: &ScriptEntityView,
     damage_mitigation_result: &ScriptDamageMitigationResult,
 ) {
-    let script = ScriptsRegistry::get(damage_mitigation_hook).expect(
-        format!(
-            "Post damage mitigation hook script not found in registry: {:?}",
-            damage_mitigation_hook
-        )
-        .as_str(),
-    );
+    let script = ScriptsRegistry::get(damage_mitigation_hook).unwrap_or_else(|| panic!("Post damage mitigation hook script not found in registry: {:?}",
+            damage_mitigation_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_post_damage_mitigation_hook(script, entity_view, damage_mitigation_result)
     {
         Ok(()) => {}
@@ -255,11 +220,11 @@ pub fn evaluate_death_hook(
     applier_entity_view: &ScriptOptionalEntityView,
 ) {
     let script = ScriptsRegistry::get(death_hook)
-        .expect(format!("Death hook script not found in registry: {:?}", death_hook).as_str());
+        .unwrap_or_else(|| panic!("Death hook script not found in registry: {:?}", death_hook));
     let mut engine_lock = SCRIPT_ENGINES.lock().unwrap();
     let engine = engine_lock
         .get_mut(&script.language)
-        .expect(format!("No script engine found for language: {:?}", script.language).as_str());
+        .unwrap_or_else(|| panic!("No script engine found for language: {:?}", script.language));
     match engine.evaluate_death_hook(
         script,
         victim_entity_view,

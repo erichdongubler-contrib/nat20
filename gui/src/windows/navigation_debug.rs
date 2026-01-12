@@ -194,11 +194,10 @@ impl ImguiRenderableMut for ConfigBuilder {
                 .allow_tab_input(true)
                 .auto_select_all(true)
                 .build();
-            if ui.is_item_hovered() {
-                if let Some(doc) = CONFIG_PARAMETERS_DOCUMENTATION.get(label) {
+            if ui.is_item_hovered()
+                && let Some(doc) = CONFIG_PARAMETERS_DOCUMENTATION.get(label) {
                     ui.tooltip_text(doc);
                 }
-            }
         }
 
         for (label, value) in parameters_u16 {
@@ -207,11 +206,10 @@ impl ImguiRenderableMut for ConfigBuilder {
                 .allow_tab_input(true)
                 .auto_select_all(true)
                 .build();
-            if ui.is_item_hovered() {
-                if let Some(doc) = CONFIG_PARAMETERS_DOCUMENTATION.get(label) {
+            if ui.is_item_hovered()
+                && let Some(doc) = CONFIG_PARAMETERS_DOCUMENTATION.get(label) {
                     ui.tooltip_text(doc);
                 }
-            }
         }
 
         width_token.end();

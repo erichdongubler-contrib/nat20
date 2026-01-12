@@ -148,9 +148,9 @@ impl TryFrom<String> for DamageSource {
     }
 }
 
-impl Into<String> for DamageSource {
-    fn into(self) -> String {
-        self.to_string()
+impl From<DamageSource> for String {
+    fn from(val: DamageSource) -> Self {
+        val.to_string()
     }
 }
 
@@ -230,13 +230,13 @@ impl DamageRoll {
         results.push((
             self.primary.dice_roll.min_roll(),
             self.primary.dice_roll.max_roll(),
-            self.primary.damage_type.clone(),
+            self.primary.damage_type,
         ));
         for comp in &self.bonus {
             results.push((
                 comp.dice_roll.min_roll(),
                 comp.dice_roll.max_roll(),
-                comp.damage_type.clone(),
+                comp.damage_type,
             ));
         }
         results
@@ -412,7 +412,7 @@ impl DamageResistances {
     pub fn add_effect(&mut self, damage_type: DamageType, effect: DamageMitigationEffect) {
         self.effects
             .entry(damage_type)
-            .or_insert_with(Vec::new)
+            .or_default()
             .push(effect);
     }
 
@@ -546,6 +546,7 @@ impl fmt::Display for DamageComponentMitigation {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Default)]
 pub struct DamageMitigationResult {
     pub components: Vec<DamageComponentMitigation>,
     pub source: DamageSource,
@@ -578,16 +579,6 @@ impl fmt::Display for DamageMitigationResult {
     }
 }
 
-impl Default for DamageMitigationResult {
-    fn default() -> Self {
-        Self {
-            components: Vec::new(),
-            total: 0,
-            source: DamageSource::default(),
-            action: None,
-        }
-    }
-}
 
 #[derive(Debug, Clone)]
 pub struct AttackRoll {
