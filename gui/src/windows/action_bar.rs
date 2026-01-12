@@ -259,7 +259,7 @@ fn render_actions(
 
                 let disabled_token = ui.begin_disabled(!action_usable);
 
-                if ui.button(&action_id.to_string()) {
+                if ui.button(action_id.to_string()) {
                     let action = systems::actions::get_action(action_id).unwrap();
 
                     match action.kind() {
@@ -294,11 +294,10 @@ fn render_actions(
 
             ui.separator();
 
-            if game_state.in_combat.contains_key(&entity) {
-                if ui.button("End Turn") {
+            if game_state.in_combat.contains_key(&entity)
+                && ui.button("End Turn") {
                     game_state.end_turn(entity);
                 }
-            }
         });
 }
 
@@ -498,55 +497,47 @@ fn render_target_selection(
             None
         };
 
-        match systems::actions::get_action(&action.action_id)
+        if let ActionKind::Standard { condition, .. } = systems::actions::get_action(&action.action_id)
             .unwrap()
-            .kind()
+            .kind() { if let ActionCondition::AttackRoll { attack_roll, .. } = condition
+        && let Some(potential_target) = &potential_target_instance
+            && let TargetInstance::Entity(target) = potential_target
         {
-            ActionKind::Standard { condition, .. } => match condition {
-                ActionCondition::AttackRoll { attack_roll, .. } => {
-                    if let Some(potential_target) = &potential_target_instance
-                        && let TargetInstance::Entity(target) = potential_target
-                    {
-                        let mut attack_roll =
-                            attack_roll(&game_state.world, action.actor, *target, &action.context);
-                        for effect in
-                            systems::effects::effects(&game_state.world, action.actor).iter()
-                        {
-                            (effect.effect().pre_attack_roll)(
-                                &game_state.world,
-                                action.actor,
-                                &mut attack_roll,
-                            );
-                        }
-                        let target_ac = systems::loadout::armor_class(&game_state.world, *target);
-                        ui.tooltip(|| {
-                            ui.separator();
+            let mut attack_roll =
+                attack_roll(&game_state.world, action.actor, *target, &action.context);
+            for effect in
+                systems::effects::effects(&game_state.world, action.actor).iter()
+            {
+                (effect.effect().pre_attack_roll)(
+                    &game_state.world,
+                    action.actor,
+                    &mut attack_roll,
+                );
+            }
+            let target_ac = systems::loadout::armor_class(&game_state.world, *target);
+            ui.tooltip(|| {
+                ui.separator();
 
-                            let hitchance = attack_roll.hit_chance(
-                                &game_state.world,
-                                action.actor,
-                                target_ac.total() as u32,
-                            ) * 100.0;
+                let hitchance = attack_roll.hit_chance(
+                    &game_state.world,
+                    action.actor,
+                    target_ac.total() as u32,
+                ) * 100.0;
 
-                            let text_kind =
-                                match attack_roll.d20_check.advantage_tracker().roll_mode() {
-                                    RollMode::Normal => TextKind::Normal,
-                                    RollMode::Advantage => TextKind::Green,
-                                    RollMode::Disadvantage => TextKind::Red,
-                                };
+                let text_kind =
+                    match attack_roll.d20_check.advantage_tracker().roll_mode() {
+                        RollMode::Normal => TextKind::Normal,
+                        RollMode::Advantage => TextKind::Green,
+                        RollMode::Disadvantage => TextKind::Red,
+                    };
 
-                            TextSegments::new(vec![
-                                ("Hit chance:", TextKind::Normal),
-                                (&format!("{:.0}%", hitchance), text_kind),
-                            ])
-                            .render(ui);
-                        });
-                    }
-                }
-                _ => {}
-            },
-            _ => {}
-        }
+                TextSegments::new(vec![
+                    ("Hit chance:", TextKind::Normal),
+                    (&format!("{:.0}%", hitchance), text_kind),
+                ])
+                .render(ui);
+            });
+        } }
 
         match targeting_context.kind {
             TargetingKind::SelfTarget => {
@@ -559,14 +550,13 @@ fn render_target_selection(
             }
 
             TargetingKind::Single => {
-                if let Some(potential_target) = potential_target_instance {
-                    if ui.is_mouse_clicked(MouseButton::Left) {
+                if let Some(potential_target) = potential_target_instance
+                    && ui.is_mouse_clicked(MouseButton::Left) {
                         action.targets.clear();
                         action.targets.push(potential_target.clone());
                         gui_state.cursor_ray_result.take();
                         submit_action = true;
                     }
-                }
             }
 
             TargetingKind::Multiple { max_targets } => {
@@ -658,7 +648,7 @@ fn render_target_selection(
         ui,
         "Confirm Targets",
         [0.0, 0.0],
-        action.targets.len() == 0,
+        action.targets.is_empty(),
         "Must select at least one target",
     ) {
         submit_action = true;
@@ -729,7 +719,7 @@ fn get_target_path_preview(
         TargetPathFindingResult::PathFound(path) => {
             if let Some(end) = path.taken_path.end()
                 && let Some(end_at_ground) =
-                    systems::geometry::ground_position(&game_state.geometry, &end)
+                    systems::geometry::ground_position(&game_state.geometry, end)
                 && let Some(eye_pos) = systems::geometry::get_eye_position_at_point(
                     &game_state.world,
                     action.actor,

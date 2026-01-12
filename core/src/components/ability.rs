@@ -152,6 +152,12 @@ pub struct AbilityScoreMap {
     pub scores: HashMap<Ability, AbilityScore>,
 }
 
+impl Default for AbilityScoreMap {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AbilityScoreMap {
     pub fn new() -> Self {
         let mut scores = HashMap::new();
@@ -162,11 +168,11 @@ impl AbilityScoreMap {
     }
 
     pub fn get(&self, ability: &Ability) -> &AbilityScore {
-        self.scores.get(&ability).unwrap()
+        self.scores.get(ability).unwrap()
     }
 
     fn get_mut(&mut self, ability: &Ability) -> &mut AbilityScore {
-        self.scores.get_mut(&ability).unwrap()
+        self.scores.get_mut(ability).unwrap()
     }
 
     pub fn set(&mut self, ability: Ability, score: AbilityScore) {

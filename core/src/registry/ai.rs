@@ -59,7 +59,7 @@ impl AIController for RandomController {
                         &game_state.world,
                         *actor,
                         action_id,
-                        &context,
+                        context,
                     );
                     let mut targets = Vec::new();
 
@@ -135,14 +135,14 @@ impl AIController for RandomController {
                         }
                     };
 
-                    return AIDecision {
+                    AIDecision {
                         actor: *actor,
                         decision: Some(ActionDecision {
                             response_to: prompt.id,
                             kind: ActionDecisionKind::Action { action },
                         }),
                         path,
-                    };
+                    }
                 } else {
                     AIDecision::empty(*actor)
                 }
@@ -155,7 +155,7 @@ impl AIController for RandomController {
                     }
 
                     if let Some(choice) = options_for_actor.iter().choose(rng) {
-                        return AIDecision {
+                        AIDecision {
                             actor,
                             decision: Some(ActionDecision {
                                 response_to: prompt.id,
@@ -166,12 +166,12 @@ impl AIController for RandomController {
                                 },
                             }),
                             path: None,
-                        };
+                        }
                     } else {
-                        return AIDecision::empty(actor);
+                        AIDecision::empty(actor)
                     }
                 } else {
-                    return AIDecision::empty(actor);
+                    AIDecision::empty(actor)
                 }
             }
         }

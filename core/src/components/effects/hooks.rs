@@ -51,6 +51,12 @@ impl fmt::Debug for D20CheckHooks {
     }
 }
 
+impl Default for D20CheckHooks {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl D20CheckHooks {
     pub fn new() -> Self {
         Self {

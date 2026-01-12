@@ -45,9 +45,9 @@ impl TryFrom<String> for RechargeRule {
     }
 }
 
-impl Into<String> for RechargeRule {
-    fn into(self) -> String {
-        match self {
+impl From<RechargeRule> for String {
+    fn from(val: RechargeRule) -> Self {
+        match val {
             RechargeRule::Turn => "turn".to_string(),
             RechargeRule::Rest(RestKind::Short) => "short_rest".to_string(),
             RechargeRule::Rest(RestKind::Long) => "long_rest".to_string(),
@@ -66,11 +66,8 @@ impl RechargeRule {
         if self == &RechargeRule::Never {
             return false;
         }
-        match (self, other) {
-            (RechargeRule::Rest(self_rest), RechargeRule::Rest(other_rest)) => {
-                return other_rest >= self_rest;
-            }
-            _ => {}
+        if let (RechargeRule::Rest(self_rest), RechargeRule::Rest(other_rest)) = (self, other) {
+            return other_rest >= self_rest;
         }
         *other >= *self
     }
@@ -226,7 +223,7 @@ impl FromStr for ResourceBudget {
                 Err(e) => Err(format!("Error creating ResourceBudget: {:?}", e)),
             }
         } else {
-            return Err(format!("Invalid ResourceBudget format: {}", s));
+            Err(format!("Invalid ResourceBudget format: {}", s))
         }
     }
 }

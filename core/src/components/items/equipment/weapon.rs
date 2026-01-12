@@ -143,9 +143,9 @@ impl TryFrom<String> for WeaponProperties {
     }
 }
 
-impl Into<String> for WeaponProperties {
-    fn into(self) -> String {
-        self.to_string()
+impl From<WeaponProperties> for String {
+    fn from(val: WeaponProperties) -> Self {
+        val.to_string()
     }
 }
 
@@ -165,6 +165,12 @@ impl Into<String> for WeaponProperties {
 #[derive(Debug, Clone)]
 pub struct WeaponProficiencyMap {
     map: HashMap<WeaponCategory, Proficiency>,
+}
+
+impl Default for WeaponProficiencyMap {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl WeaponProficiencyMap {
@@ -281,7 +287,7 @@ impl Weapon {
     ) -> AttackRoll {
         let mut attack_roll = D20Check::new(weapon_proficiency.clone());
 
-        self.add_ability_modifier(ability_scores, &mut attack_roll.modifiers_mut());
+        self.add_ability_modifier(ability_scores, attack_roll.modifiers_mut());
 
         let enchantment = self.enchantment();
         attack_roll.add_modifier(
@@ -308,7 +314,7 @@ impl Weapon {
             }
         });
         if versatile_dice.is_some() && wielding_both_hands {
-            damage_roll.primary.dice_roll.dice = versatile_dice.unwrap().clone();
+            damage_roll.primary.dice_roll.dice = *versatile_dice.unwrap();
         }
 
         self.add_ability_modifier(ability_scores, &mut damage_roll.primary.dice_roll.modifiers);
@@ -377,7 +383,7 @@ impl Weapon {
                 _ => {}
             }
         }
-        return &MELEE_RANGE_DEFAULT;
+        &MELEE_RANGE_DEFAULT
     }
 
     pub fn effects(&self) -> &Vec<EffectId> {

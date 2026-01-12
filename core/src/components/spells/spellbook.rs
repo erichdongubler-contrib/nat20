@@ -188,6 +188,12 @@ pub struct GrantedSpellMap {
     pub spells: HashMap<SpellId, u8>,
 }
 
+impl Default for GrantedSpellMap {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl GrantedSpellMap {
     pub fn new() -> Self {
         Self {
@@ -229,6 +235,12 @@ pub struct Spellbook {
     granted: HashMap<GrantedSpellSource, GrantedSpellMap>,
     /// Concentration tracking state.
     concentration: ConcentrationTracker,
+}
+
+impl Default for Spellbook {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Spellbook {
@@ -390,11 +402,9 @@ impl Spellbook {
 
         if let Some(class) = ClassesRegistry::get(&class_and_subclass.class)
             && let Some(spellcasting_rules) = class.spellcasting_rules(&class_and_subclass.subclass)
-        {
-            if !spellcasting_rules.spell_list.contains(spell_id) {
+            && !spellcasting_rules.spell_list.contains(spell_id) {
                 return Err(SpellbookError::SpellNotOnClassList);
             }
-        }
 
         let spell = SpellsRegistry::get(spell_id)
             .unwrap_or_else(|| panic!("Missing spell in registry: {}", spell_id));
@@ -551,7 +561,7 @@ impl Spellbook {
                 // TODO: Is this all we need here?
                 self.granted
                     .entry(source.clone())
-                    .or_insert_with(GrantedSpellMap::new)
+                    .or_default()
                     .spells
                     .insert(spell_id.clone(), *level);
             }
@@ -585,11 +595,9 @@ impl Spellbook {
             .ok_or(SpellbookError::ClassNotFound)?;
         if let Some(class) = ClassesRegistry::get(&class_and_subclass.class)
             && let Some(spellcasting_rules) = class.spellcasting_rules(&class_and_subclass.subclass)
-        {
-            if spellcasting_rules.readiness_model != CastingReadinessModel::Prepared {
+            && spellcasting_rules.readiness_model != CastingReadinessModel::Prepared {
                 return Err(SpellbookError::CannotPrepareForThisClass);
             }
-        }
         if state.selections.always_prepared.contains(spell_id) {
             // Always-prepared isn't removed here
             return Ok(());
@@ -648,7 +656,7 @@ impl Spellbook {
 
             SpellSource::Granted { source, level: _ } => {
                 if let Some(granted_set) = self.granted.get_mut(source) {
-                    if let Some(_) = granted_set.spells.remove(spell_id) {
+                    if granted_set.spells.remove(spell_id).is_some() {
                         return Ok(());
                     } else {
                         return Err(SpellbookError::NotFound);
@@ -802,7 +810,7 @@ impl ActionProvider for Spellbook {
 
                         actions
                             .entry(spell.action().id().clone())
-                            .or_insert_with(Vec::new)
+                            .or_default()
                             .push((context, resource_cost));
                     }
                 }

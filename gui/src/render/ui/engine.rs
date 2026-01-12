@@ -147,7 +147,7 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
         match &self.kind {
             EventKind::Encounter(encounter_event) => match encounter_event {
                 EncounterEvent::EncounterStarted(encounter_id) => {
-                    ui.separator_with_text(&format!("Encounter {}", encounter_id));
+                    ui.separator_with_text(format!("Encounter {}", encounter_id));
                 }
                 EncounterEvent::EncounterEnded(encounter_id, combat_log) => {
                     if ui.collapsing_header(format!("Log##{}", encounter_id), TreeNodeFlags::FRAMED)
@@ -203,14 +203,14 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
                 }
 
                 for result in results {
-                    result.render_with_context(ui, (&world, 0));
+                    result.render_with_context(ui, (world, 0));
                 }
             }
             EventKind::ReactionTriggered {
                 trigger_event,
                 reactors,
             } => {
-                render_event_description(ui, &trigger_event, world);
+                render_event_description(ui, trigger_event, world);
 
                 ui.same_line();
 
@@ -221,7 +221,7 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
                     .iter()
                     .cloned()
                     .collect::<Vec<_>>()
-                    .render_with_context(ui, &world);
+                    .render_with_context(ui, world);
             }
             EventKind::LifeStateChanged {
                 entity,
@@ -306,11 +306,8 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
 
                 ui.same_line();
 
-                participants
-                    .iter()
-                    .cloned()
-                    .collect::<Vec<_>>()
-                    .render_with_context(ui, &world);
+                participants.to_vec()
+                    .render_with_context(ui, world);
             }
             EventKind::RestFinished { kind, participants } => {
                 TextSegments::new(vec![
@@ -321,11 +318,8 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
 
                 ui.same_line();
 
-                participants
-                    .iter()
-                    .cloned()
-                    .collect::<Vec<_>>()
-                    .render_with_context(ui, &world);
+                participants.to_vec()
+                    .render_with_context(ui, world);
             }
         }
 
@@ -388,7 +382,7 @@ impl ImguiRenderableWithContext<&World> for ActionData {
         if !self_target && !targets.is_empty() {
             ui.same_line();
             TextSegment::new("on", TextKind::Normal).render(ui);
-            targets.render_with_context(ui, &world);
+            targets.render_with_context(ui, world);
         }
     }
 }

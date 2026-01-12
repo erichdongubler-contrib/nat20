@@ -31,12 +31,11 @@ pub fn heal(world: &mut World, target: Entity, amount: u32) -> Option<LifeState>
     if let Ok(mut hit_points) = world.get::<&mut HitPoints>(target) {
         let hit_points_before = hit_points.current();
         hit_points.heal(amount);
-        if let Ok(mut life_state) = world.get::<&mut LifeState>(target) {
-            if hit_points.current() > 0 && hit_points_before == 0 {
+        if let Ok(mut life_state) = world.get::<&mut LifeState>(target)
+            && hit_points.current() > 0 && hit_points_before == 0 {
                 *life_state = LifeState::Normal;
                 return Some(LifeState::Normal);
             }
-        }
     }
     None
 }
@@ -163,8 +162,7 @@ pub fn damage(
 
         let killer = damage_roll_result
             .action
-            .as_ref()
-            .and_then(|(actor, _)| Some(actor));
+            .as_ref().map(|(actor, _)| actor);
 
         for (effect, hook) in hooks {
             hook(
@@ -193,11 +191,10 @@ pub fn damage(
         }
     }
 
-    if let Some(new_life_state) = new_life_state {
-        if let Ok(mut life_state) = game_state.world.get::<&mut LifeState>(target) {
+    if let Some(new_life_state) = new_life_state
+        && let Ok(mut life_state) = game_state.world.get::<&mut LifeState>(target) {
             *life_state = new_life_state;
         }
-    }
 
     if let Some(source) = &removed_temp_hp_source {
         debug!(
@@ -238,14 +235,10 @@ pub fn damage(
         );
         let callback: EventCallback = Arc::new({
             move |game_state, event| {
-                match &event.kind {
-                    EventKind::D20CheckResolved(_, check_result, dc) => {
-                        if !check_result.is_success(dc) {
-                            systems::spells::break_concentration(&mut game_state.world, target);
-                        }
+                if let EventKind::D20CheckResolved(_, check_result, dc) = &event.kind
+                    && !check_result.is_success(dc) {
+                        systems::spells::break_concentration(&mut game_state.world, target);
                     }
-                    _ => {}
-                }
                 CallbackResult::None
             }
         });
@@ -264,8 +257,8 @@ pub fn is_alive(world: &World, entity: Entity) -> bool {
 }
 
 pub fn update_hit_points(world: &mut World, entity: Entity) {
-    if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity) {
-        if let Ok(class_levels) = world.get::<&CharacterLevels>(entity) {
+    if let Ok(mut hit_points) = world.get::<&mut HitPoints>(entity)
+        && let Ok(class_levels) = world.get::<&CharacterLevels>(entity) {
             let mut new_hp = 0;
 
             let total_level = class_levels.total_level();
@@ -306,5 +299,4 @@ pub fn update_hit_points(world: &mut World, entity: Entity) {
 
             hit_points.update_max(new_hp);
         }
-    }
 }

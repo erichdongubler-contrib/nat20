@@ -30,6 +30,12 @@ pub struct DeathSavingThrows {
     failures: u8,
 }
 
+impl Default for DeathSavingThrows {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DeathSavingThrows {
     pub fn new() -> Self {
         Self {

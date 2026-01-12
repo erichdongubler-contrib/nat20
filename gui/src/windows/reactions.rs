@@ -146,7 +146,7 @@ impl RenderableMutWithContext<&mut GameState> for ReactionsWindow {
                             }
                         }
 
-                        if options.len() > 0 {
+                        if !options.is_empty() {
                             ui.separator();
                             if ui.button(format!("Don't react##{:?}", reactor)) {
                                 (button_clicked, entity, choice) = (true, Some(reactor), None);

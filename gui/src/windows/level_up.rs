@@ -81,7 +81,7 @@ impl LevelUpDecisionProgress {
                 selected,
                 remaining_decisions,
                 ..
-            } => remaining_decisions == &0 && selected.len() > 0,
+            } => remaining_decisions == &0 && !selected.is_empty(),
             LevelUpDecisionProgress::AbilityScores {
                 assignments,
                 remaining_budget,
@@ -198,8 +198,8 @@ impl LevelUpDecisionProgress {
         world: &World,
         entity: Entity,
     ) -> Self {
-        if let Ok(levels) = world.get::<&CharacterLevels>(entity) {
-            if levels.total_level() > 0 {
+        if let Ok(levels) = world.get::<&CharacterLevels>(entity)
+            && levels.total_level() > 0 {
                 match prompt {
                     LevelUpPrompt::Choice(spec) => {
                         if spec
@@ -234,8 +234,8 @@ impl LevelUpDecisionProgress {
                         return LevelUpDecisionProgress::AbilityScores {
                             assignments,
                             remaining_budget: 0,
-                            plus_2_bonus: plus_2_bonus,
-                            plus_1_bonus: plus_1_bonus,
+                            plus_2_bonus,
+                            plus_1_bonus,
                         };
                     }
 
@@ -268,7 +268,6 @@ impl LevelUpDecisionProgress {
                     _ => {}
                 }
             }
-        }
         Self::from_prompt(prompt)
     }
 }
@@ -285,7 +284,7 @@ impl LevelUpPromptWithProgress {
         let progress =
             LevelUpDecisionProgress::default_from_prompt_and_character(&prompt, world, entity);
         Self {
-            prompt: prompt,
+            prompt,
             progress: progress.clone(),
             initial_value: progress,
         }
@@ -309,11 +308,7 @@ pub struct LevelUpWindow {
 
 impl LevelUpWindow {
     pub fn new(world: &World, character: Option<Entity>) -> Self {
-        let initial_character = if let Some(entity) = character {
-            Some(Character::from_world(world, entity))
-        } else {
-            None
-        };
+        let initial_character = character.map(|entity| Character::from_world(world, entity));
 
         Self {
             character,
@@ -331,15 +326,16 @@ impl LevelUpWindow {
     fn sync_pending_decisions(&mut self, world: &mut World) {
         // Preserve the name and id of the character
         let entity_id = self.character.unwrap();
-        let name = systems::helpers::get_component_clone::<Name>(&world, entity_id);
+        let name = systems::helpers::get_component_clone::<Name>(world, entity_id);
 
         // Drop the current character and spawn a new one with the same name
         // This is to re-apply any changes made during the level-up session
         world.despawn(entity_id).unwrap();
-        Some(world.spawn_at(entity_id, self.initial_character.as_ref().unwrap().clone()));
+        world.spawn_at(entity_id, self.initial_character.as_ref().unwrap().clone());
+        Some(());
         systems::helpers::set_component(world, entity_id, name);
 
-        self.level_up_session = Some(LevelUpSession::new(&world, entity_id));
+        self.level_up_session = Some(LevelUpSession::new(world, entity_id));
 
         // TODO: Naming seems all over the place here (both variables and structs)
         // Check if any of the current decisions are still valid
@@ -370,7 +366,7 @@ impl LevelUpWindow {
 
         // Keep all the decisions in progress which are still valid for the new level-up session
         for promp_progress in pending_decisions {
-            if pending_prompts.iter().any(|p| *p == promp_progress.prompt)
+            if pending_prompts.contains(&promp_progress.prompt)
                 && !promp_progress.progress.is_empty()
             {
                 valid_decisions.push(promp_progress.clone());
@@ -385,7 +381,7 @@ impl LevelUpWindow {
             if !already_present {
                 self.pending_decisions.push(LevelUpPromptWithProgress::new(
                     prompt.clone(),
-                    &world,
+                    world,
                     self.character.unwrap(),
                 ));
             }
@@ -427,23 +423,22 @@ impl ImguiRenderableMutWithContext<&mut World> for LevelUpWindow {
 
                 // If a class has been chosen, show what will be gained at this level
                 // TODO: Include species and subspecies gains
-                if let Some(level_up_session) = &self.level_up_session {
-                    if let Some(class) = level_up_session.chosen_class() {
+                if let Some(level_up_session) = &self.level_up_session
+                    && let Some(class) = level_up_session.chosen_class() {
                         systems::level_up::level_up_gains(
-                            &world,
+                            world,
                             self.character.unwrap(),
                             &class,
                             levels.class_level(&class).unwrap().level(),
                         )
                         .render(ui);
                     }
-                }
                 ui.separator();
             }
 
             let mut decision_updated = None;
             for (i, pending_decision) in self.pending_decisions.iter_mut().enumerate() {
-                if let Some(tab_bar) = ui.tab_bar(format!("CharacterTabs")) {
+                if let Some(tab_bar) = ui.tab_bar("CharacterTabs") {
                     let _style_tokens = if pending_decision.progress.is_complete() {
                         Some(
                             [
@@ -490,14 +485,13 @@ impl ImguiRenderableMutWithContext<&mut World> for LevelUpWindow {
             // from what class is chosen, so if the class decision is
             // updated, we can reset the subsequent decisions
             // (little bit of a hack)
-            if let Some((index, decision)) = decision_updated.as_ref() {
-                if let LevelUpPrompt::Choice(item) = &decision.prompt {
+            if let Some((index, decision)) = decision_updated.as_ref()
+                && let LevelUpPrompt::Choice(item) = &decision.prompt {
                     // TODO: first().unwrap() is a bit hacky
                     if matches!(&item.options.first().unwrap(), ChoiceItem::Class(_)) {
                         self.pending_decisions.truncate(*index + 1);
                     }
                 }
-            }
 
             // Check if any new pending prompts were triggered
             // Or if there are no pending decisions to choose from
@@ -569,12 +563,10 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                             if required == &1 {
                                 decisions.clear();
                                 decisions.push(option.clone());
-                            } else {
-                                if selected {
-                                    decisions.retain(|item| item != option);
-                                } else if decisions.len() < *required as usize {
-                                    decisions.push(option.clone());
-                                }
+                            } else if selected {
+                                decisions.retain(|item| item != option);
+                            } else if decisions.len() < *required as usize {
+                                decisions.push(option.clone());
                             }
                         }
 
@@ -638,37 +630,33 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
 
                             // Button for decreasing ability score
                             ui.same_line();
-                            if ui.button_with_size(format!("-##{}", ability), [30.0, 0.0]) {
-                                if let Some(score) = assignments.get_mut(&ability) {
-                                    if *score > 8 {
+                            if ui.button_with_size(format!("-##{}", ability), [30.0, 0.0])
+                                && let Some(score) = assignments.get_mut(&ability)
+                                    && *score > 8 {
                                         *score -= 1;
                                     }
-                                }
-                            }
 
-                            let ability_score = assignments.get(&ability).unwrap().clone();
+                            let ability_score = *assignments.get(&ability).unwrap();
                             ui.same_line();
                             // Fixed width format: centered in a 2-character field (e.g., " 8", "10", "14")
                             let mut final_score = ability_score;
-                            if let Some(plus_2) = plus_2_bonus {
-                                if *plus_2 == ability {
+                            if let Some(plus_2) = plus_2_bonus
+                                && *plus_2 == ability {
                                     final_score += 2;
                                 }
-                            }
-                            if let Some(plus_1) = plus_1_bonus {
-                                if *plus_1 == ability {
+                            if let Some(plus_1) = plus_1_bonus
+                                && *plus_1 == ability {
                                     final_score += 1;
                                 }
-                            }
 
                             let formatted_score = format!("{:^2}", final_score);
                             ui.text(formatted_score);
 
                             // Button for increasing ability score
                             ui.same_line();
-                            if ui.button_with_size(format!("+##{}", ability), [30.0, 0.0]) {
-                                if let Some(score) = assignments.get_mut(&ability) {
-                                    if *score < 15 {
+                            if ui.button_with_size(format!("+##{}", ability), [30.0, 0.0])
+                                && let Some(score) = assignments.get_mut(&ability)
+                                    && *score < 15 {
                                         let price_of_current = scores_cost.get(score).unwrap();
                                         let price_of_next = scores_cost.get(&(*score + 1)).unwrap();
                                         let price_of_increase = price_of_next - price_of_current;
@@ -676,8 +664,6 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                                             *score += 1;
                                         }
                                     }
-                                }
-                            }
 
                             // Recalculate remaining budget
                             *remaining_budget = *point_budget
@@ -699,12 +685,12 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
 
                             // +2 Bonus column
                             ui.table_next_column();
-                            let is_plus_2 = plus_2_bonus.map_or(false, |a| a == ability);
+                            let is_plus_2 = plus_2_bonus.is_some_and(|a| a == ability);
                             let mut checkbox_plus_2 = is_plus_2;
                             if ui.checkbox(format!("##plus2_{}", ability), &mut checkbox_plus_2) {
                                 if checkbox_plus_2 {
                                     // Deselect +1 if it was the same ability
-                                    if plus_1_bonus.map_or(false, |a| a == ability) {
+                                    if plus_1_bonus.is_some_and(|a| a == ability) {
                                         *plus_1_bonus = None;
                                     }
                                     *plus_2_bonus = Some(ability);
@@ -715,12 +701,12 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
 
                             // +1 Bonus column
                             ui.table_next_column();
-                            let is_plus_1 = plus_1_bonus.map_or(false, |a| a == ability);
+                            let is_plus_1 = plus_1_bonus.is_some_and(|a| a == ability);
                             let mut checkbox_plus_1 = is_plus_1;
                             if ui.checkbox(format!("##plus1_{}", ability), &mut checkbox_plus_1) {
                                 if checkbox_plus_1 {
                                     // Deselect +2 if it was the same ability
-                                    if plus_2_bonus.map_or(false, |a| a == ability) {
+                                    if plus_2_bonus.is_some_and(|a| a == ability) {
                                         *plus_2_bonus = None;
                                     }
                                     *plus_1_bonus = Some(ability);
@@ -857,14 +843,13 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                             ui.same_line();
                             let can_decrease = assignments.get(&ability).unwrap() > &0;
                             let disabled_token_decrease = ui.begin_disabled(!can_decrease);
-                            if ui.button_with_size(format!("-##{}", ability), [30.0, 0.0]) {
-                                if can_decrease {
+                            if ui.button_with_size(format!("-##{}", ability), [30.0, 0.0])
+                                && can_decrease {
                                     assignments.get_mut(&ability).map(|score| {
                                         *score -= 1;
                                         *remaining_points += 1;
                                     });
                                 }
-                            }
                             disabled_token_decrease.end();
 
                             let total_score = base_scores.get(&ability).unwrap()
@@ -876,14 +861,13 @@ impl ImguiRenderableMut for LevelUpPromptWithProgress {
                             ui.same_line();
                             let can_increase = total_score < *max_score && *remaining_points > 0;
                             let disabled_token_increase = ui.begin_disabled(!can_increase);
-                            if ui.button_with_size(format!("+##{}", ability), [30.0, 0.0]) {
-                                if can_increase {
+                            if ui.button_with_size(format!("+##{}", ability), [30.0, 0.0])
+                                && can_increase {
                                     assignments.get_mut(&ability).map(|score| {
                                         *score += 1;
                                         *remaining_points -= 1;
                                     });
                                 }
-                            }
                             disabled_token_increase.end();
                         }
                         table.end();

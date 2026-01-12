@@ -170,9 +170,9 @@ impl From<Entity> for ScriptEntity {
     }
 }
 
-impl Into<Entity> for ScriptEntity {
-    fn into(self) -> Entity {
-        Entity::from_bits(self.id).unwrap()
+impl From<ScriptEntity> for Entity {
+    fn from(val: ScriptEntity) -> Self {
+        Entity::from_bits(val.id).unwrap()
     }
 }
 
@@ -380,7 +380,7 @@ impl ScriptD20CheckDCKind {
             },
             D20CheckDCKind::AttackRoll(target_entity, armor_class) => ScriptD20CheckDCKind {
                 label: "AttackRoll".to_string(),
-                dc: armor_class.total() as i32,
+                dc: armor_class.total(),
                 target: Some(ScriptEntity::from(*target_entity)),
             },
         }

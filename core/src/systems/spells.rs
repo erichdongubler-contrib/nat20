@@ -26,7 +26,7 @@ pub fn spellcaster_levels(world: &World, entity: Entity) -> u8 {
     let mut spellcaster_levels = 0.0;
     if let Ok(class_levels) = world.get::<&CharacterLevels>(entity) {
         for (class_id, level_progression) in class_levels.all_classes() {
-            if let Some(class) = ClassesRegistry::get(&class_id)
+            if let Some(class) = ClassesRegistry::get(class_id)
                 && let Some(spellcasting_rules) =
                     class.spellcasting_rules(&level_progression.subclass().cloned())
             {

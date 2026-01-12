@@ -344,7 +344,7 @@ fn resolve_level_up_prompt(
                         if let Ok((spellbook, resources)) =
                             world.query_one_mut::<(&mut Spellbook, &ResourceMap)>(entity)
                         {
-                            match spellbook.add_spell(spell_id, source, &resources) {
+                            match spellbook.add_spell(spell_id, source, resources) {
                                 Ok(_) => {}
                                 Err(e) => {
                                     let error_message = format!(
@@ -383,7 +383,7 @@ fn resolve_level_up_prompt(
             }
 
             for skill in selected_skills {
-                if !skills.contains(&skill) {
+                if !skills.contains(skill) {
                     return Err(LevelUpError::InvalidDecision {
                         prompt,
                         decision,
@@ -423,13 +423,10 @@ fn resolve_level_up_prompt(
             }
 
             let total_cost = distribution
-                .scores
-                .iter()
-                .map(|(_, score)| {
-                    score_point_cost
+                .scores.values().map(|score| {
+                    *score_point_cost
                         .get(score)
                         .expect("Invalid ability score")
-                        .clone()
                 })
                 .sum::<u8>();
             if total_cost != *num_points {
@@ -562,7 +559,7 @@ fn resolve_level_up_prompt(
                             });
                         }
                     }
-                    match spellbook.add_spell(new_spell, source, &resources) {
+                    match spellbook.add_spell(new_spell, source, resources) {
                         Ok(_) => {}
                         Err(e) => {
                             return Err(LevelUpError::InvalidDecision {
@@ -693,8 +690,7 @@ pub fn level_up_gains(
 
     if let Some(subclass) =
         systems::helpers::get_component::<CharacterLevels>(world, entity).subclass(class_id)
-    {
-        if let Some(subclass) = class.subclass(&subclass) {
+        && let Some(subclass) = class.subclass(subclass) {
             if let Some(subclass_effects) = subclass.base.effects_by_level.get(&level) {
                 effects.extend(subclass_effects.clone());
             }
@@ -705,7 +701,6 @@ pub fn level_up_gains(
                 actions.extend(subclass_actions.clone());
             }
         }
-    }
 
     LevelUpGains {
         hit_points,

@@ -191,7 +191,7 @@ impl FromStr for SavingThrowProvider {
             ) as Arc<SavingThrowFunction>,
 
             "spell_save_dc" => Arc::new({
-                let ability = ability.clone();
+                let ability = ability;
                 move |world: &World, entity: Entity, action_context: &ActionContext| {
                     let source = if let ActionContext::Spell { source, .. } = action_context {
                         source
