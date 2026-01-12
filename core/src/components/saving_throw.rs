@@ -60,11 +60,10 @@ impl FromStr for SavingThrowKind {
             return Ok(SavingThrowKind::Concentration);
         }
         for ability in Ability::iter() {
-            if let Ok(parsed_ability) = s.parse::<Ability>() {
-                if parsed_ability == ability {
+            if let Ok(parsed_ability) = s.parse::<Ability>()
+                && parsed_ability == ability {
                     return Ok(SavingThrowKind::Ability(ability));
                 }
-            }
         }
         Err(format!("Unknown saving throw kind: {}", s))
     }
@@ -95,7 +94,7 @@ pub fn get_saving_throw_hooks(
 ) -> Vec<D20CheckHooks> {
     systems::effects::effects(world, entity)
         .iter()
-        .filter_map(|e| e.effect().on_saving_throw.get(&kind))
+        .filter_map(|e| e.effect().on_saving_throw.get(kind))
         .cloned()
         .collect()
 }

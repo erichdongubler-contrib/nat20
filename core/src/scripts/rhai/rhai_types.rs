@@ -75,7 +75,7 @@ impl CustomType for ScriptD20CheckDCKind {
         builder
             .with_name("D20CheckDCKind")
             .with_get("label", |s: &mut Self| s.label.clone())
-            .with_get("dc", |s: &mut Self| s.dc.clone())
+            .with_get("dc", |s: &mut Self| s.dc)
             .with_get("target", |s: &mut Self| {
                 if let Some(target) = &s.target {
                     target.id
@@ -118,7 +118,7 @@ pub mod saving_throw_module {
     pub fn dc(entity_role: String, saving_throw: String) -> ScriptSavingThrow {
         let role = entity_role
             .parse()
-            .expect(format!("Failed to parse ScriptEntityRole: {}", entity_role).as_str());
+            .unwrap_or_else(|_| panic!("Failed to parse ScriptEntityRole: {}", entity_role));
 
         ScriptSavingThrow {
             entity: role,
@@ -325,7 +325,7 @@ pub mod reaction_plan_module {
     ) -> ScriptReactionPlan {
         let target = target_role
             .parse()
-            .expect(format!("Failed to parse ScriptEntityRole: {}", target_role).as_str());
+            .unwrap_or_else(|_| panic!("Failed to parse ScriptEntityRole: {}", target_role));
 
         ScriptReactionPlan::RequireSavingThrow {
             target,
@@ -439,9 +439,9 @@ impl CustomType for ScriptReactionTriggerContext {
                         return false;
                     }
                     let d20_check = s.event.as_d20_check_performed();
-                    return d20_check.performer == s.reactor
+                    d20_check.performer == s.reactor
                         && !d20_check.result.is_success
-                        && d20_check.result.dc_kind.label == dc_kind;
+                        && d20_check.result.dc_kind.label == dc_kind
                 },
             );
     }

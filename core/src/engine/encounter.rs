@@ -52,7 +52,7 @@ impl Encounter {
         encounter
             .event_log
             .push(Event::encounter_event(EncounterEvent::NewRound(
-                encounter.id.clone(),
+                encounter.id,
                 encounter.round(),
             )));
         encounter
@@ -68,14 +68,13 @@ impl Encounter {
                     world,
                     *entity,
                 );
-                (entity.clone(), roll)
+                (*entity, roll)
             })
             .collect();
 
         indexed_rolls.sort_by_key(|(_, roll)| -(roll.total() as i32));
         self.initiative_order = indexed_rolls
             .into_iter()
-            .map(|(i, roll)| (i, roll))
             .collect();
     }
 
@@ -187,7 +186,7 @@ impl Encounter {
             self.round += 1;
             self.event_log
                 .push(Event::encounter_event(EncounterEvent::NewRound(
-                    self.id.clone(),
+                    self.id,
                     self.round(),
                 )));
         }
@@ -234,20 +233,20 @@ impl Encounter {
                                 let next_state = death_saving_throws.next_state();
 
                                 if next_state != *life_state {
-                                    *life_state = next_state.clone();
+                                    *life_state = next_state;
 
-                                    return CallbackResult::Event(Event::new(
+                                    CallbackResult::Event(Event::new(
                                         EventKind::LifeStateChanged {
                                             entity: current_entity,
                                             new_state: next_state,
                                             actor: None,
                                         },
-                                    ));
+                                    ))
                                 } else {
-                                    return CallbackResult::None;
+                                    CallbackResult::None
                                 }
                             } else {
-                                return CallbackResult::None;
+                                CallbackResult::None
                             }
                         }
                         _ => panic!("Expected D20CheckResolved event"),
@@ -255,14 +254,14 @@ impl Encounter {
                 }),
             );
 
-            return true;
+            true
         } else {
             // Normal / other states => decide if they can act
             return !matches!(
                 *systems::helpers::get_component::<LifeState>(&game_state.world, current_entity),
                 LifeState::Normal
             );
-        };
+        }
     }
 
     pub fn round(&self) -> usize {

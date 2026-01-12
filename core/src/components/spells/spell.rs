@@ -152,6 +152,7 @@ impl ConcentrationInstance {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Default)]
 pub struct ConcentrationTracker {
     instances: Vec<ConcentrationInstance>,
     action_instance: Option<ActionExecutionInstanceId>,
@@ -168,7 +169,7 @@ impl ConcentrationTracker {
         action_instance: &ActionExecutionInstanceId,
     ) {
         self.instances.push(instance);
-        self.action_instance = Some(action_instance.clone());
+        self.action_instance = Some(*action_instance);
     }
 
     /// In most cases we would want to remove all instances at once, but if e.g.
@@ -197,11 +198,3 @@ impl ConcentrationTracker {
     }
 }
 
-impl Default for ConcentrationTracker {
-    fn default() -> Self {
-        Self {
-            instances: Vec::new(),
-            action_instance: None,
-        }
-    }
-}

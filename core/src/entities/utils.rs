@@ -10,7 +10,7 @@ macro_rules! from_world {
         }
     ) => {
         use hecs::{World, Entity};
-        use crate::systems;
+        use $crate::systems;
 
         $(#[$meta])*
         $vis struct $name {

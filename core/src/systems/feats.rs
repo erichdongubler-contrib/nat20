@@ -36,7 +36,7 @@ pub fn can_acquire_feat(world: &World, entity: Entity, feat_id: &FeatId) -> Resu
         });
     }
 
-    if !feat.is_repeatable() && feats(&world, entity).contains(feat_id) {
+    if !feat.is_repeatable() && feats(world, entity).contains(feat_id) {
         return Err(FeatError::AlreadyHasUnrepeatableFeat {
             feat_id: feat.id().clone(),
             entity,

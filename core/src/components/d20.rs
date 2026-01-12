@@ -119,7 +119,7 @@ impl D20Check {
     pub fn roll(&self, proficiency_bonus: u8) -> D20CheckResult {
         let mut modifiers = self.modifiers.clone();
         modifiers.add_modifier(
-            ModifierSource::Proficiency(self.proficiency.level().clone()),
+            ModifierSource::Proficiency(*self.proficiency.level()),
             self.proficiency.bonus(proficiency_bonus) as i32,
         );
 
@@ -328,7 +328,7 @@ where
     }
 
     pub fn get(&self, key: &K) -> &D20Check {
-        self.checks.get(&key).unwrap()
+        self.checks.get(key).unwrap()
     }
 
     pub fn get_mut(&mut self, key: &K) -> &mut D20Check {

@@ -109,7 +109,7 @@ impl ModifierSet {
     // Only used for ability modifiers
     pub fn scale_modifiers(&mut self, scale: f32) {
         for m in self.modifiers.values_mut() {
-            *m = (m.clone() as f32 * scale).round() as i32;
+            *m = (*m as f32 * scale).round() as i32;
         }
     }
 
@@ -147,7 +147,7 @@ impl Modifiable for ModifierSet {
     }
 
     fn total(&self) -> i32 {
-        self.modifiers.values().map(|m| m).sum()
+        self.modifiers.values().sum()
     }
 }
 

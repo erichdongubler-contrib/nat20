@@ -64,11 +64,10 @@ pub fn get_eye_position_at_point(
 
 pub fn get_entity_at_point(world: &World, point: Point3<f32>) -> Option<Entity> {
     for (entity, _) in world.query::<(Entity, &CreaturePose)>().iter() {
-        if let Some((shape, shape_pose)) = get_shape(world, entity) {
-            if shape.contains_point(&shape_pose, &point) {
+        if let Some((shape, shape_pose)) = get_shape(world, entity)
+            && shape.contains_point(&shape_pose, &point) {
                 return Some(entity);
             }
-        }
     }
     None
 }
@@ -253,7 +252,7 @@ pub fn raycast_with_toi(
             .min_by(|(_, a), (_, b)| a.toi.partial_cmp(&b.toi).unwrap())
             .map(|(i, _)| i);
         Some(RaycastResult {
-            ray: ray.clone(),
+            ray: *ray,
             hits: outcomes,
             closest_index,
             filter: filter.clone(),
@@ -438,7 +437,7 @@ pub fn distance_between_entities(
 
 pub fn teleport_to(world: &mut World, entity: Entity, new_position: &Point3<f32>) {
     if let Ok(mut pose) = world.get::<&mut CreaturePose>(entity) {
-        pose.translation = new_position.clone().into();
+        pose.translation = (*new_position).into();
     }
 }
 
@@ -451,7 +450,7 @@ pub fn teleport_to_ground(
     // TODO: Can't seem to find an easy way to check for intersection between
     // the creature and the world geometry?
 
-    let mut target = new_position.clone();
+    let mut target = *new_position;
 
     let ground_position = ground_position(world_geometry, new_position);
     if let Some(ground_pos) = ground_position {

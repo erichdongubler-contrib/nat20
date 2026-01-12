@@ -15,8 +15,10 @@ use strum::EnumIter;
 
 #[derive(EnumIter, Debug, Hash, Eq, PartialEq, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum Skill {
     // --- Strength ---
+    #[default]
     Athletics,
     // --- Dexterity ---
     Acrobatics,
@@ -49,11 +51,6 @@ impl fmt::Display for Skill {
     }
 }
 
-impl Default for Skill {
-    fn default() -> Self {
-        Skill::Athletics
-    }
-}
 
 #[macro_export]
 macro_rules! skill_ability_map {
@@ -100,7 +97,7 @@ pub type SkillCheckDC = D20CheckDC<Skill>;
 pub fn get_skill_hooks(skill: &Skill, world: &World, entity: Entity) -> Vec<D20CheckHooks> {
     systems::effects::effects(world, entity)
         .iter()
-        .filter_map(|e| e.effect().on_skill_check.get(&skill))
+        .filter_map(|e| e.effect().on_skill_check.get(skill))
         .cloned()
         .collect()
 }

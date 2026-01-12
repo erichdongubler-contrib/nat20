@@ -159,7 +159,7 @@ impl RenderableMutWithContext<&mut GameState> for Encounter {
 
         if let Some(table) = table_with_columns!(ui, "Initiative Order", "", "Participant",) {
             for (entity, initiative) in initiative_order {
-                if let Ok(_) = &game_state.world.query_one_mut::<&Name>(*entity) {
+                if game_state.world.query_one_mut::<&Name>(*entity).is_ok() {
                     // Initiative column
                     ui.table_next_column();
                     ui.text(initiative.total().to_string());

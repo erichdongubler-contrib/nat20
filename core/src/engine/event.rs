@@ -110,7 +110,7 @@ impl Event {
             .collect();
         Event::new(EventKind::ActionPerformed {
             action: action_data.clone(),
-            results: results,
+            results,
         })
     }
 }
@@ -214,7 +214,7 @@ impl EventLog {
     pub fn record_reaction(&mut self, event_id: EventId, reactor: Entity) {
         self.reactors
             .entry(event_id)
-            .or_insert_with(HashSet::new)
+            .or_default()
             .insert(reactor);
     }
 
@@ -347,12 +347,11 @@ impl EventListener {
     }
 
     pub fn matches(&self, event: &Event) -> bool {
-        if let Some(id) = event.response_to {
-            if id == self.trigger_id {
+        if let Some(id) = event.response_to
+            && id == self.trigger_id {
                 return true;
             }
-        }
-        return false;
+        false
     }
 
     pub fn callback(&self, game_state: &mut GameState, event: &Event) {
@@ -528,9 +527,9 @@ impl ActionPrompt {
                     decision
                 );
 
-                if let Some(options) = options.get(&reactor) {
+                if let Some(options) = options.get(reactor) {
                     if let Some(choice) = choice
-                        && !options.contains(&choice)
+                        && !options.contains(choice)
                     {
                         return Err(ActionError::FieldMismatch {
                             field: "choices",

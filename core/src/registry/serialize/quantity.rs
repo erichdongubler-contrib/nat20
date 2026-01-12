@@ -127,7 +127,7 @@ impl<D: QuantityDimension> Evaluable for QuantityExpressionDefinition<D> {
             .evaluate(world, entity, action_context, variables)? as f32;
 
         let quantity = D::make_quantity(scalar, &self.unit_name)
-            .map_err(|message| EvaluationError::UnknownVariable(message))?; // or add a new error kind
+            .map_err(EvaluationError::UnknownVariable)?; // or add a new error kind
 
         Ok(quantity)
     }
@@ -138,7 +138,7 @@ impl<D: QuantityDimension> QuantityExpressionDefinition<D> {
         let scalar = self.expression.evaluate_without_variables()? as f32;
 
         let quantity = D::make_quantity(scalar, &self.unit_name)
-            .map_err(|message| EvaluationError::UnknownVariable(message))?; // or add a new error kind
+            .map_err(EvaluationError::UnknownVariable)?; // or add a new error kind
 
         Ok(quantity)
     }

@@ -36,11 +36,10 @@ impl ClassIdentifier {
 }
 
 pub fn class_level(world: &World, entity: Entity, class_id: &ClassId) -> u8 {
-    if let Ok(character_levels) = world.get::<&CharacterLevels>(entity) {
-        if let Some(class_level) = character_levels.class_level(class_id) {
+    if let Ok(character_levels) = world.get::<&CharacterLevels>(entity)
+        && let Some(class_level) = character_levels.class_level(class_id) {
             return class_level.level();
         }
-    }
     0
 }
 
@@ -49,17 +48,15 @@ pub fn increment_class_level(
     entity: Entity,
     class_id: &ClassId,
 ) -> Vec<LevelUpPrompt> {
-    let class = ClassesRegistry::get(class_id).expect(&format!(
-        "Class with name `{}` not found in the registry",
-        class_id
-    ));
+    let class = ClassesRegistry::get(class_id).unwrap_or_else(|| panic!("Class with name `{}` not found in the registry",
+        class_id));
 
     let (new_level, subclass) = {
         let mut character_levels =
             systems::helpers::get_component_mut::<CharacterLevels>(world, entity);
         let new_level = character_levels.level_up(class_id.clone());
-        let subclass = if let Some(subclass_id) = character_levels.subclass(&class_id) {
-            class.subclass(&subclass_id)
+        let subclass = if let Some(subclass_id) = character_levels.subclass(class_id) {
+            class.subclass(subclass_id)
         } else {
             None
         };
@@ -126,18 +123,16 @@ pub fn set_subclass(
     let class_name = subclass_id.id.split(".").collect::<Vec<_>>()[1];
     let class_id = &ClassId::new("nat20_core", format!("class.{}", class_name));
 
-    let class = ClassesRegistry::get(class_id).expect(&format!(
-        "Class with name `{}` not found in the registry",
-        class_id
-    ));
+    let class = ClassesRegistry::get(class_id).unwrap_or_else(|| panic!("Class with name `{}` not found in the registry",
+        class_id));
 
     let (subclass, level) = {
         let mut character_levels =
             systems::helpers::get_component_mut::<CharacterLevels>(world, entity);
-        character_levels.set_subclass(class_id, &subclass_id);
+        character_levels.set_subclass(class_id, subclass_id);
 
         let subclass = class
-            .subclass(&subclass_id)
+            .subclass(subclass_id)
             .expect("Subclass should exist in the class registry");
         let level = character_levels.class_level(class_id).unwrap().level();
 
@@ -179,7 +174,7 @@ fn apply_class_base(
                 if *override_existing {
                     resources.remove(resource);
                 }
-                resources.add(resource.clone(), amount.clone().into(), false);
+                resources.add(resource.clone(), amount.clone(), false);
             }
         }
     }
@@ -213,11 +208,11 @@ fn apply_class_base(
     }
 
     // Return any additional prompts that should be presented to the player
-    let mut new_prompts = class_base
+    
+
+    class_base
         .prompts_by_level
         .get(&level)
         .cloned()
-        .unwrap_or_default();
-
-    new_prompts
+        .unwrap_or_default()
 }

@@ -64,24 +64,24 @@ impl GameState {
         encounter_id: EncounterId,
     ) -> EncounterId {
         for entity in &participants {
-            self.in_combat.insert(*entity, encounter_id.clone());
+            self.in_combat.insert(*entity, encounter_id);
             systems::time::set_time_mode(
                 &mut self.world,
                 *entity,
                 TimeMode::TurnBased {
-                    encounter_id: Some(encounter_id.clone()),
+                    encounter_id: Some(encounter_id),
                 },
             );
         }
 
         self.event_log
             .push(Event::encounter_event(EncounterEvent::EncounterStarted(
-                encounter_id.clone(),
+                encounter_id,
             )));
 
-        let encounter = Encounter::new(self, participants, encounter_id.clone());
+        let encounter = Encounter::new(self, participants, encounter_id);
 
-        self.encounters.insert(encounter_id.clone(), encounter);
+        self.encounters.insert(encounter_id, encounter);
         encounter_id
     }
 
@@ -109,7 +109,7 @@ impl GameState {
             }
             self.event_log
                 .push(Event::encounter_event(EncounterEvent::EncounterEnded(
-                    encounter_id.clone(),
+                    *encounter_id,
                     encounter.combat_log_move(),
                 )));
         }
@@ -126,15 +126,14 @@ impl GameState {
             None
         };
 
-        if let Some(session) = self.session_for_entity(entity) {
-            if !session.pending_events().is_empty() {
+        if let Some(session) = self.session_for_entity(entity)
+            && !session.pending_events().is_empty() {
                 warn!(
                     "Ending turn for {:?} while there are pending events: {:#?}",
                     entity,
                     session.pending_events()
                 );
             }
-        }
 
         if let Some(encounter) = encounter {
             encounter.end_turn(self, entity);
@@ -335,18 +334,16 @@ impl GameState {
     ) -> Result<(), ActionError> {
         self.log_event(&scope, event.clone());
 
-        if let Some(event_id) = event.response_to {
-            if let Some(listener) = self.event_listeners.get(&event_id) {
-                if listener.matches(&event) {
+        if let Some(event_id) = event.response_to
+            && let Some(listener) = self.event_listeners.get(&event_id)
+                && listener.matches(&event) {
                     let listener = self.event_listeners.remove(&event_id).unwrap();
                     listener.callback(self, &event);
                 }
-            }
-        }
 
         // Reaction window
-        if let Some(actor) = event.actor() {
-            if let Some(reaction_options) = self.collect_reactions(actor, &event) {
+        if let Some(actor) = event.actor()
+            && let Some(reaction_options) = self.collect_reactions(actor, &event) {
                 // Announce and prompt
                 let session = self.interaction_engine.session_mut(scope);
                 session.queue_prompt(
@@ -359,7 +356,6 @@ impl GameState {
                 session.queue_event(event, true);
                 return Ok(());
             }
-        }
 
         // No reaction window → advance now
         self.advance_event(event, false);
@@ -525,11 +521,11 @@ impl GameState {
             resource_cost,
             targets,
         )
-        .map_err(|error| ActionError::Usability(error))?;
+        .map_err(ActionError::Usability)?;
 
         if spend_resources {
             systems::resources::spend(&mut self.world, *actor, resource_cost)
-                .map_err(|error| ActionError::Resource(error))?;
+                .map_err(ActionError::Resource)?;
         }
 
         Ok(())
@@ -548,62 +544,58 @@ impl GameState {
 
             EventKind::ActionPerformed { results, .. } => {
                 for action_result in results {
-                    match &action_result.kind {
-                        ActionKindResult::Reaction {
+                    if let ActionKindResult::Reaction {
                             result: reaction_result,
-                        } => {
-                            let session = self
-                                .interaction_engine
-                                .session_mut(self.scope_for_entity(action_result.performer.id()));
+                        } = &action_result.kind {
+                        let session = self
+                            .interaction_engine
+                            .session_mut(self.scope_for_entity(action_result.performer.id()));
 
-                            match reaction_result {
-                                ReactionResult::CancelEvent {
-                                    event,
-                                    resources_refunded,
-                                } => {
-                                    info!(
-                                        "Cancelling event {:?} due to reaction by {:?}",
-                                        event.id,
-                                        action_result.performer.id()
+                        match reaction_result {
+                            ReactionResult::CancelEvent {
+                                event,
+                                resources_refunded,
+                            } => {
+                                info!(
+                                    "Cancelling event {:?} due to reaction by {:?}",
+                                    event.id,
+                                    action_result.performer.id()
+                                );
+
+                                if let Some(actor) =
+                                    session.pending_events().iter().find_map(|e| {
+                                        if e.id == event.id { e.actor() } else { None }
+                                    })
+                                {
+                                    systems::resources::restore(
+                                        &mut self.world,
+                                        actor,
+                                        resources_refunded,
                                     );
-
-                                    if let Some(actor) =
-                                        session.pending_events().iter().find_map(|e| {
-                                            if e.id == event.id { e.actor() } else { None }
-                                        })
-                                    {
-                                        systems::resources::restore(
-                                            &mut self.world,
-                                            actor,
-                                            resources_refunded,
-                                        );
-                                        session.pending_events_mut().retain(|e| e.id != event.id);
-                                    } else {
-                                        panic!(
-                                            "Attempted to cancel event which is not pending: {:#?}",
-                                            event
-                                        );
-                                    }
-                                }
-
-                                // TODO: How to handle this properly?
-                                ReactionResult::ModifyEvent { modification } => {
-                                    info!(
-                                        "Modifying event {:?} due to reaction by {:?}",
-                                        event.id,
-                                        action_result.performer.id()
-                                    );
-                                    (modification)(
-                                        &self.world,
-                                        &mut session.pending_events_mut().front_mut().unwrap(),
+                                    session.pending_events_mut().retain(|e| e.id != event.id);
+                                } else {
+                                    panic!(
+                                        "Attempted to cancel event which is not pending: {:#?}",
+                                        event
                                     );
                                 }
-
-                                ReactionResult::NoEffect => { /* Do nothing */ }
                             }
-                        }
 
-                        _ => {}
+                            // TODO: How to handle this properly?
+                            ReactionResult::ModifyEvent { modification } => {
+                                info!(
+                                    "Modifying event {:?} due to reaction by {:?}",
+                                    event.id,
+                                    action_result.performer.id()
+                                );
+                                (modification)(
+                                    &self.world,
+                                    session.pending_events_mut().front_mut().unwrap(),
+                                );
+                            }
+
+                            ReactionResult::NoEffect => { /* Do nothing */ }
+                        }
                     }
                 }
             }
@@ -652,7 +644,7 @@ impl GameState {
         match scope {
             InteractionScopeId::Global => self.event_log.push(event),
             InteractionScopeId::Encounter(encounter_id) => {
-                if let Some(encounter) = self.encounters.get_mut(&encounter_id) {
+                if let Some(encounter) = self.encounters.get_mut(encounter_id) {
                     encounter.log_event(event);
                 } else {
                     // In case the encounter is gone or doesn't exist yet, log globally

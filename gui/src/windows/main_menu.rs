@@ -179,14 +179,9 @@ impl MainMenuWindow {
 
                     if !reactions.is_active()
                         && let Some(prompt) = game_state.next_prompt_entity(entity)
-                    {
-                        match &prompt.kind {
-                            ActionPromptKind::Reactions { event, options } => {
-                                reactions.activate(prompt.id, &event, &options);
-                            }
-                            _ => {}
+                        && let ActionPromptKind::Reactions { event, options } = &prompt.kind {
+                            reactions.activate(prompt.id, event, options);
                         }
-                    }
                 } else {
                     *action_bar = None;
                 }
@@ -233,7 +228,7 @@ impl MainMenuWindow {
                 for encounter in &mut *encounters {
                     encounter.render_mut_with_context(ui, gui_state, game_state);
                     if encounter.finished() {
-                        encounter_finished = Some(encounter.id().clone());
+                        encounter_finished = Some(*encounter.id());
                     }
                 }
                 if let Some(id) = encounter_finished {
@@ -447,7 +442,7 @@ impl MainMenuWindow {
                     let id = encounters.get(*log_source - 1).map(|e| e.id()).unwrap();
                     game_state
                         .encounters
-                        .get(&id)
+                        .get(id)
                         .map(|e| e.combat_log())
                         .unwrap_or(&game_state.event_log)
                 };
@@ -582,8 +577,7 @@ impl MainMenuWindow {
                     );
 
                     // TEMP
-                    gui_state.path_cache.get(&entity).map(|path| {
-                        [
+                    if let Some(path) = gui_state.path_cache.get(&entity) { [
                             (&path.taken_path, [1.0, 1.0, 1.0]),
                             (&path.full_path, [1.0, 0.0, 0.0]),
                         ]
@@ -597,8 +591,7 @@ impl MainMenuWindow {
                                     .collect::<Vec<[f32; 3]>>(),
                                 *color,
                             );
-                        });
-                    });
+                        }); }
                 } else {
                     let mesh = shapes::build_capsule_mesh(
                         gui_state.ig_renderer.gl_context(),
@@ -624,7 +617,7 @@ impl MainMenuWindow {
 
     fn render_creature_labels(ui: &imgui::Ui, game_state: &GameState, camera: &OrbitCamera) {
         for (entity, name) in game_state.world.query::<(Entity, &Name)>().iter() {
-            if let Some(pose) = game_state.world.get::<&CreaturePose>(entity).ok() {
+            if let Ok(pose) = game_state.world.get::<&CreaturePose>(entity) {
                 let translation = pose.translation.vector;
                 let pos = camera.world_to_screen(&Point3::new(
                     translation.x,

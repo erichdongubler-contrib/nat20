@@ -76,7 +76,7 @@ impl ChallengeRating {
 
 impl Level for ChallengeRating {
     fn total_level(&self) -> u8 {
-        self.0 as u8
+        self.0
     }
 }
 

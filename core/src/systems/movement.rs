@@ -66,8 +66,7 @@ pub fn path(
 
     let remaining_movement =
         systems::helpers::get_component_mut::<Speed>(&mut game_state.world, entity)
-            .remaining_movement()
-            .clone();
+            .remaining_movement();
 
     let taken_path = if full_path.length > remaining_movement && spend_movement {
         if !allow_partial {
@@ -123,21 +122,20 @@ pub fn path_in_range_of_point(
 
     let distance_to_target = Length::new::<meter>(direction.magnitude());
 
-    if distance_to_target <= range {
-        if !line_of_sight
+    if distance_to_target <= range
+        && (!line_of_sight
             || systems::geometry::line_of_sight_entity_point(
                 &game_state.world,
                 &game_state.geometry,
                 entity,
                 target,
             )
-            .has_line_of_sight
+            .has_line_of_sight)
         {
             // Already in range
             trace!("Entity is already in range of target point.");
             return Ok(PathResult::empty());
         }
-    }
 
     trace!("Distance to target: {:?}", distance_to_target);
 
