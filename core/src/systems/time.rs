@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use hecs::{Entity, World};
 use serde::{Deserialize, Serialize};
 use tracing::{debug, error, info};
-use tracing_subscriber::field::debug;
 
 use crate::{
     components::{

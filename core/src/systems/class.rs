@@ -207,9 +207,7 @@ fn apply_class_base(
         }
     }
 
-    // Return any additional prompts that should be presented to the player
-    
-
+    // Return any additional prompts that should be presented to the player    
     class_base
         .prompts_by_level
         .get(&level)

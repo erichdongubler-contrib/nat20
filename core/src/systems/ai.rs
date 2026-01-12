@@ -67,7 +67,7 @@ pub fn recommeneded_target_attitude(
             best
         }
 
-        ActionKind::Variant { variants } => {
+        ActionKind::Variant { variants: _ } => {
             todo!()
         }
 

@@ -2,7 +2,7 @@ use std::{collections::HashMap, sync::LazyLock};
 
 use crate::{
     components::id::{ClassId, SubclassId},
-    registry::{self, registry::ClassesRegistry},
+    registry::registry::ClassesRegistry,
 };
 
 pub trait Level {
@@ -142,6 +142,12 @@ pub struct CharacterLevels {
     /// default class for level up decisions
     latest_class: Option<ClassId>,
     experience: u32,
+}
+
+impl Default for CharacterLevels {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl CharacterLevels {

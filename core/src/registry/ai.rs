@@ -105,8 +105,8 @@ impl AIController for RandomController {
                         }
 
                         TargetingKind::Area {
-                            shape,
-                            fixed_on_actor,
+                            shape: _,
+                            fixed_on_actor: _,
                         } => todo!(),
                     }
 
@@ -129,7 +129,7 @@ impl AIController for RandomController {
                             }
                             TargetPathFindingResult::PathFound(path_result) => Some(path_result),
                         },
-                        Err(error) => {
+                        Err(_error) => {
                             // TODO: Not sure what to do here for AI
                             return AIDecision::empty(*actor);
                         }

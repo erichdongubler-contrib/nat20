@@ -227,7 +227,7 @@ fn render_actions(
                     continue;
                 }
 
-                for (_, cost) in contexts_and_costs.iter() {}
+                for (_, _cost) in contexts_and_costs.iter() {}
 
                 let mut action_usable = false;
                 for (context, cost) in contexts_and_costs.iter_mut() {
@@ -487,7 +487,7 @@ fn render_target_selection(
                 && path_to_target.reaches_goal()
                 && ui.is_mouse_clicked(MouseButton::Left)
             {
-                let result = game_state
+                let _result = game_state
                     .submit_movement(action.actor, *path_to_target.taken_path.end().unwrap());
             }
 

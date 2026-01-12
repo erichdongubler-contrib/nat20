@@ -1,4 +1,4 @@
-use std::{collections::HashMap, ops::Deref, vec};
+use std::{ops::Deref, vec};
 
 use hecs::{Entity, World};
 use nat20_core::{
@@ -39,7 +39,7 @@ use nat20_core::{
         speed::Speed,
         spells::spellbook::Spellbook, time::{TimeDuration, TimeMode},
     },
-    registry::{self, registry::SpellsRegistry},
+    registry::registry::SpellsRegistry,
     systems::{
         self,
         d20::{D20CheckDCKind, D20ResultKind},
@@ -55,7 +55,7 @@ use crate::{
         text::{TextKind, TextSegment, TextSegments, indent_text, item_rarity_color},
         utils::{
             ImguiRenderable, ImguiRenderableMutWithContext, ImguiRenderableWithContext,
-            ProgressBarColor, SELECTED_BUTTON_COLOR, render_empty_button, render_progress_bar,
+            ProgressBarColor, render_progress_bar,
             roman_numeral,
         },
     },
@@ -457,10 +457,10 @@ enum RenderMode {
 fn render_spellbook_ui(
     ui: &imgui::Ui,
     spellbook: &Spellbook,
-    resources: &ResourceMap,
-    mode: RenderMode,
+    _resources: &ResourceMap,
+    _mode: RenderMode,
 ) -> Vec<SpellbookUiAction> {
-    let mut actions = Vec::new();
+    let actions = Vec::new();
 
     ui.text(format!("{:#?}", spellbook));
 
@@ -588,7 +588,7 @@ impl ImguiRenderableWithContext<&ResourceMap> for Spellbook {
 impl ImguiRenderableMutWithContext<&ResourceMap> for Spellbook {
     fn render_mut_with_context(&mut self, ui: &imgui::Ui, resources: &ResourceMap) {
         // Mutable: render, then apply the collected intents
-        let actions = render_spellbook_ui(ui, self, resources, RenderMode::Editable);
+        let _actions = render_spellbook_ui(ui, self, resources, RenderMode::Editable);
         // for a in actions {
         //     match a {
         //         SpellbookUiAction::Prepare(id) => self.prepare_spell(&id),
@@ -932,7 +932,7 @@ impl ImguiRenderableWithContext<(&World, u8)> for ActionResult {
                 let character_name = systems::helpers::get_component::<Name>(world, *entity);
                 character_name.as_str().to_string()
             }
-            TargetInstance::Point(point) => todo!(),
+            TargetInstance::Point(_point) => todo!(),
         };
 
         match &self.kind {
@@ -1080,18 +1080,18 @@ impl ImguiRenderableWithContext<(&World, u8)> for ActionResult {
 
             ActionKindResult::Utility => todo!(),
 
-            ActionKindResult::Composite { actions } => todo!(),
+            ActionKindResult::Composite { actions: _ } => todo!(),
 
             ActionKindResult::Custom {} => todo!(),
 
             ActionKindResult::Reaction { result } => match result {
-                ReactionResult::ModifyEvent { modification } => {
+                ReactionResult::ModifyEvent { modification: _ } => {
                     // TODO: No idea how to render this yet
                 }
 
                 ReactionResult::CancelEvent {
                     event,
-                    resources_refunded,
+                    resources_refunded: _,
                 } => {
                     // ui.same_line();
                     TextSegment::new("\tcancelling", TextKind::Normal).render(ui);
@@ -1329,7 +1329,7 @@ impl ImguiRenderable for D20CheckDCKind {
         match self {
             D20CheckDCKind::SavingThrow(dc) => dc.render(ui),
             D20CheckDCKind::Skill(dc) => dc.render(ui),
-            D20CheckDCKind::AttackRoll(target, armor_class) => {
+            D20CheckDCKind::AttackRoll(_target, armor_class) => {
                 armor_class.render(ui);
             }
         }

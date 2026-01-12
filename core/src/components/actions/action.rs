@@ -407,7 +407,7 @@ impl ActionKind {
                 );
             }
 
-            ActionKind::Custom(custom) => {
+            ActionKind::Custom(_custom) => {
                 // custom(game_state.world, target, context)
                 todo!("Custom actions are not yet implemented");
             }
@@ -521,7 +521,8 @@ pub type ReactionSet = HashSet<ActionId>;
 // TODO: Not sure if this is the best solution
 pub fn default_actions() -> ActionMap {
     let mut actions = ActionMap::new();
-    for action in [ActionId::new("nat20_core", "action.dash")] {
+    {
+        let action = ActionId::new("nat20_core", "action.dash");
         let resource_cost = ActionsRegistry::get(&action).unwrap().resource_cost.clone();
         actions.insert(action.clone(), vec![(ActionContext::Other, resource_cost)]);
     }

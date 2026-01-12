@@ -3,7 +3,6 @@ use nat20_core::{
     engine::game_state::GameState,
     systems::{self, geometry::LineOfSightResult},
 };
-use parry3d::query::Ray;
 
 use crate::{
     render::common::utils::RenderableMutWithContext,
@@ -62,7 +61,7 @@ impl RenderableMutWithContext<&mut GameState> for LineOfSightDebugWindow {
                 let width_token = ui.push_item_width(200.0);
 
                 match &mut self.from {
-                    LineOfSightMode::Entity(entity_option) => {
+                    LineOfSightMode::Entity(_entity_option) => {
                         // TODO
                     }
                     LineOfSightMode::Point(point) => {
@@ -73,7 +72,7 @@ impl RenderableMutWithContext<&mut GameState> for LineOfSightDebugWindow {
                 ui.separator_with_text("To");
 
                 match &mut self.to {
-                    LineOfSightMode::Entity(entity_option) => {
+                    LineOfSightMode::Entity(_entity_option) => {
                         // TODO
                     }
                     LineOfSightMode::Point(point) => {
@@ -101,9 +100,9 @@ impl RenderableMutWithContext<&mut GameState> for LineOfSightDebugWindow {
                             }
                         }
 
-                        (LineOfSightMode::Entity(entity), LineOfSightMode::Point(_)) => todo!(),
+                        (LineOfSightMode::Entity(_entity), LineOfSightMode::Point(_)) => todo!(),
 
-                        (LineOfSightMode::Point(_), LineOfSightMode::Entity(entity)) => todo!(),
+                        (LineOfSightMode::Point(_), LineOfSightMode::Entity(_entity)) => todo!(),
 
                         (LineOfSightMode::Point(_), LineOfSightMode::Point(_)) => {
                             if let (

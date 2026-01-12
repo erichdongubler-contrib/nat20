@@ -220,7 +220,7 @@ impl Encounter {
                 death_saving_throw_event,
                 Arc::new({
                     move |game_state, event| match &event.kind {
-                        EventKind::D20CheckResolved(performer, result, dc) => {
+                        EventKind::D20CheckResolved(performer, result, _dc) => {
                             let mut life_state = systems::helpers::get_component_mut::<LifeState>(
                                 &mut game_state.world,
                                 *performer,

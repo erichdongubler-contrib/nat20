@@ -15,10 +15,10 @@ use crate::{
         saving_throw::{SavingThrowDC, SavingThrowKind},
         spells::{
             spell::SPELL_CASTING_ABILITIES,
-            spellbook::{SpellSource, Spellbook},
+            spellbook::SpellSource,
         },
     },
-    registry::registry::{ClassesRegistry, SpellsRegistry},
+    registry::registry::ClassesRegistry,
     systems,
 };
 
@@ -128,7 +128,7 @@ fn spell_attack_roll(
     // TODO: Some weapons have a normal and max range. Target is needed for weapon
     // attack rolls to check the range and apply disadvantage if out of normal range.
     // Spells just have a single range, so target is not needed for spell attack rolls?
-    target: Entity,
+    _target: Entity,
     source: &SpellSource,
     spell_id: &SpellId,
 ) -> AttackRoll {
@@ -230,9 +230,9 @@ impl From<SavingThrowProvider> for String {
 const BASE_SAVE_DC: i32 = 8;
 
 fn weapon_save_dc(
-    world: &World,
-    entity: Entity,
-    action_context: &ActionContext,
+    _world: &World,
+    _entity: Entity,
+    _action_context: &ActionContext,
 ) -> D20CheckDC<SavingThrowKind> {
     todo!("Implement weapon_save_dc");
     // https://www.reddit.com/r/BaldursGate3/comments/16kynf6/how_is_the_save_dc_of_maneuvers_calculated/

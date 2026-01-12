@@ -27,6 +27,12 @@ pub struct RhaiScriptEngine {
     pub ast_cache: HashMap<ScriptId, AST>,
 }
 
+impl Default for RhaiScriptEngine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RhaiScriptEngine {
     pub fn new() -> Self {
         let mut engine = Engine::new();

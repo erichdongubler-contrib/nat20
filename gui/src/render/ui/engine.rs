@@ -1,4 +1,3 @@
-use chrono::format;
 use hecs::World;
 use imgui::TreeNodeFlags;
 use nat20_core::{
@@ -35,7 +34,7 @@ impl From<usize> for LogLevel {
 
 pub fn event_log_level(event: &Event) -> LogLevel {
     match &event.kind {
-        EventKind::Encounter(encounter_event) => LogLevel::Info,
+        EventKind::Encounter(_encounter_event) => LogLevel::Info,
         EventKind::ActionRequested { .. } => LogLevel::Info,
         EventKind::ReactionRequested { .. } => LogLevel::Info,
         EventKind::ActionPerformed { .. } => LogLevel::Info,
@@ -157,7 +156,7 @@ impl ImguiRenderableWithContext<&(&World, &LogLevel)> for Event {
                     }
                     ui.separator();
                 }
-                EncounterEvent::NewRound(encounter_id, round) => {
+                EncounterEvent::NewRound(_encounter_id, round) => {
                     ui.separator_with_text(format!("Round {}", round));
                 }
             },

@@ -167,6 +167,12 @@ pub struct WeaponProficiencyMap {
     map: HashMap<WeaponCategory, Proficiency>,
 }
 
+impl Default for WeaponProficiencyMap {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WeaponProficiencyMap {
     pub fn new() -> Self {
         WeaponProficiencyMap {

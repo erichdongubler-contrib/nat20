@@ -535,7 +535,7 @@ impl HookEffect<AttackRollHook> for AttackRollHookDefinition {
                 })
             }
 
-            AttackRollHookDefinition::Script { script } => {
+            AttackRollHookDefinition::Script { script: _ } => {
                 todo!("Implement script-based AttackRollHook")
             }
         }

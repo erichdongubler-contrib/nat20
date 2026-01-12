@@ -10,7 +10,7 @@ use crate::{
             action::{ActionKindResult, ReactionResult},
             targeting::EntityFilter,
         },
-        time::{EntityClock, TimeMode, TimeStep},
+        time::{TimeMode, TimeStep},
     },
     engine::{
         encounter::{Encounter, EncounterId},
@@ -19,7 +19,6 @@ use crate::{
             ActionPromptId, ActionPromptKind, EncounterEvent, Event, EventCallback, EventId,
             EventKind, EventListener, EventLog, ReactionData,
         },
-        game_state,
         geometry::WorldGeometry,
         interaction::{InteractionEngine, InteractionScopeId, InteractionSession},
     },

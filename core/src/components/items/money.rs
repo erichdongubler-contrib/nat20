@@ -66,6 +66,12 @@ pub enum MonetaryValueError {
     InsufficientFunds,
 }
 
+impl Default for MonetaryValue {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl MonetaryValue {
     pub fn new() -> Self {
         Self {

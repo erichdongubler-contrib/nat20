@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
 use hecs::{Entity, World};
-use tracing::{debug, warn};
-use uuid::Uuid;
+use tracing::debug;
 
 use crate::{
     components::{
@@ -18,7 +17,6 @@ use crate::{
             },
         },
         damage::DamageRollResult,
-        health::life_state::LifeState,
         id::{ActionId, ResourceId, ScriptId},
         items::equipment::loadout::Loadout,
         modifier::{Modifiable, ModifierSource},
@@ -128,7 +126,7 @@ pub fn action_usable(
     entity: Entity,
     action_id: &ActionId,
     // TODO: Is context really not needed here?
-    action_context: &ActionContext,
+    _action_context: &ActionContext,
     resource_cost: &ResourceAmountMap,
 ) -> Result<(), ActionUsabilityError> {
     if !systems::health::is_alive(world, entity) {

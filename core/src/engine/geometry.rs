@@ -207,7 +207,7 @@ fn build_navmesh(
 
     debug!("Navmesh built in {:?}", build_start_time.elapsed());
 
-    let mut polyanya_mesh: polyanya::Mesh =
+    let polyanya_mesh: polyanya::Mesh =
         polyanya::RecastFullMesh::new(poly_navmesh.clone(), detail_navmesh.clone()).into();
     // Increase search steps to allow snapping points to navmesh from further away
     // polyanya_mesh.search_steps *= 10;

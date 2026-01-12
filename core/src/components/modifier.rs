@@ -70,6 +70,12 @@ pub trait Modifiable {
     fn total(&self) -> i32;
 }
 
+impl Default for ModifierSet {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ModifierSet {
     pub fn new() -> Self {
         Self {
